@@ -76,7 +76,7 @@ def main():
     with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     print("추가됨: %d쪽 → pages/%s (문제는 pages.json의 problems에 채워 주세요)" % (page, dest_name))
-    print("이제 푸시: git add . && git commit -m \"쪽 추가: %d\" && git push" % page)
+    print("이제 푸시: git add . && git commit -m \"쪽 추가: %d\" && git push origin main && git push origin main:gh-pages" % page)
 
 
 if __name__ == "__main__":

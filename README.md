@@ -2,8 +2,9 @@
 
 수학 문제집 『초 5-1 일품』(디딤돌) 사진을 책처럼 넘겨 보고, 화면 위에 직접 필기하고, 같은 쪽을 텍스트로도 읽을 수 있는 정적 웹앱입니다. 빌드 도구 없이 `index.html` + `styles.css` + `app.js` + `pages/` + `pages.json` 만으로 동작하고, GitHub Pages에 그대로 올라갑니다.
 
-- 라이브: https://bom636365-458.github.io/ilpum-5-1/
-- 저장소: https://github.com/bom636365-458/ilpum-5-1
+- 라이브: https://bom636365-458.github.io/hang-5-1/
+- 저장소: https://github.com/bom636365-458/hang-5-1 (공개)
+- GitHub Pages가 `gh-pages` 브랜치를 바라보도록 켜져 있습니다. 쪽을 고친 뒤에는 `main`과 `gh-pages` 둘 다에 올려야 라이브에 반영됩니다(또는 저장소 Settings → Pages → Branch를 `main`으로 바꿔 두면 `main`만 올려도 됩니다).
 
 ## 지금 수록된 쪽 (2026-12-18 기준 · 18쪽 / 문제 133개)
 
@@ -41,7 +42,7 @@
 1. 사진에서 교재 쪽 번호(아래쪽 숫자)를 확인합니다. 문제 번호가 이어지는지로 한 번 더 확인하면 안전합니다.
 2. 사진을 `pages/pNNN.jpg`(세 자리, 예: `pages/p111.jpg`)로 복사합니다. 사진이 좌우로 나뉘어 있으면 한 장으로 이어 붙여 저장합니다.
 3. `pages.json`의 `pages` 배열에 그 쪽 항목을 **쪽 번호 순서대로** 넣습니다. (빈 배열이어도 뷰어는 뜹니다.)
-4. `git add . && git commit -m "쪽 추가: 111~115" && git push`
+4. `git add . && git commit -m "쪽 추가: 111~115" && git push origin main && git push origin main:gh-pages`
 
 항목 한 개의 모양:
 

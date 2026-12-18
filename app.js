@@ -25,6 +25,7 @@
     width: 2,
     inkHidden: false,
     activePage: null,
+    analysis: null,       // analysis.json — { "페이지-문제번호": {gradeUnit, type, difficulty, level, twin, applied} }
     dockCollapsed: false, // 하단 필기 도구를 접었는지
     printKind: null,     // null | 'current' | 'all' | 'answers' | 'selected' | 'selected-answers' — 마지막으로 만든 인쇄 문제지
     printSelected: {},   // 인쇄 메뉴에서 지정 쪽수로 고른 쪽 { pageNo: true }
@@ -611,11 +612,63 @@
     return out;
   }
 
-  function problemHTML(pr, seq) {
-    return '<section class="problem" data-no="' + esc(pr.no) + '">' +
+  /* ───────────── 텍스트 보기: 🧠 유형·난이도·쌍둥이·응용 (analysis.json) ─────────────
+     analysis.json(키: "페이지-문제번호", 예 "120-73")을 텍스트 보기의 문제 카드에만 붙인다.
+     인쇄 문제지·정답표(problemBodyHTML / printProblemEl)에는 넣지 않는다. */
+  function analysisFor(pageNo, prNo) {
+    if (!state.analysis) return null;
+    var rec = state.analysis[pageNo + '-' + prNo];
+    return (rec && typeof rec === 'object') ? rec : null;
+  }
+  function levelOf(rec) {
+    var n = Math.round(Number(rec && rec.level));
+    return (n >= 1 && n <= 5) ? n : 3;
+  }
+  function starsOf(level) {
+    var out = '';
+    for (var i = 1; i <= 5; i++) out += i <= level ? '★' : '☆';
+    return out;
+  }
+  function analysisPartHTML(kind, icon, title, shortName, q, a, sol) {
+    if (q == null && a == null && sol == null) return '';
+    var ansHtml = '';
+    if (a || sol) {
+      ansHtml = '<button type="button" class="ab-ans-toggle" aria-expanded="false" data-open="' + esc(shortName) + ' 정답 · 풀이" data-close="' + esc(shortName) + ' 정답 숨기기">' + esc(shortName) + ' 정답 · 풀이</button>' +
+        '<div class="ab-ans" hidden>' +
+          (a ? '<div class="ab-a"><small>정답</small>' + rich(a) + '</div>' : '') +
+          (sol ? '<p class="ab-sol">' + rich(sol) + '</p>' : '') +
+        '</div>';
+    }
+    return '<section class="ab-part ab-' + kind + '">' +
+      '<h4 class="ab-part-title"><span class="ab-ico" aria-hidden="true">' + icon + '</span>' + esc(title) + '</h4>' +
+      (q ? '<p class="ab-q">' + rich(q) + '</p>' : '') +
+      ansHtml + '</section>';
+  }
+  function analysisBoxHTML(rec, id) {
+    if (!rec) return '';
+    var lvl = levelOf(rec);
+    var twin = rec.twin || {}, applied = rec.applied || {};
+    var badges = '<div class="ab-badges">' +
+      (rec.gradeUnit ? '<span class="ab-badge ab-unit">' + esc(rec.gradeUnit) + '</span>' : '') +
+      (rec.type ? '<span class="ab-badge ab-type">' + esc(rec.type) + '</span>' : '') +
+      '<span class="ab-badge ab-level" data-level="' + lvl + '">' + esc(rec.difficulty || '') +
+        ' <span class="ab-stars" aria-label="난이도 ' + lvl + ' / 5">' + starsOf(lvl) + '</span></span>' +
+      '</div>';
+    var inner = badges +
+      analysisPartHTML('twin', '👯', '쌍둥이 문제', '쌍둥이', twin.q, twin.a, twin.sol) +
+      analysisPartHTML('applied', '🚀', '응용 문제', '응용', applied.q, applied.a, applied.sol);
+    return '<div class="analysis-box" id="' + esc(id) + '" hidden>' + inner + '</div>';
+  }
+
+  function problemHTML(pr, pageNo) {
+    var rec = analysisFor(pageNo, pr.no);
+    var key = pageNo + '-' + pr.no;
+    return '<section class="problem" data-no="' + esc(pr.no) + '" data-key="' + esc(key) + '" data-has-analysis="' + (rec ? '1' : '0') + '">' +
       problemHeadHTML(pr) + problemBodyHTML(pr) +
       '<div class="ans-row"><button type="button" class="ans-toggle" aria-expanded="false">정답 · 풀이 보기</button>' +
+      (rec ? '<button type="button" class="analysis-toggle" aria-expanded="false" aria-controls="ab-' + esc(key) + '">🧠 유형·쌍둥이·응용</button>' : '') +
       '<div class="answer" hidden>' + answerBlockHTML(pr) + '</div></div>' +
+      analysisBoxHTML(rec, 'ab-' + key) +
       '</section>';
   }
 
@@ -631,7 +684,7 @@
     if (!pg.problems || !pg.problems.length) {
       body = '<div class="empty-gap">이 쪽에는 실을 문제가 없습니다. (빈 면)</div>';
     } else {
-      body = pg.problems.map(problemHTML).join('');
+      body = pg.problems.map(function (pr) { return problemHTML(pr, pg.page); }).join('');
     }
     sheet.innerHTML = head + note + body;
     return sheet;
@@ -1376,6 +1429,26 @@
 
     // 텍스트 보기의 정답 토글 (위임)
     $('#book').addEventListener('click', function (e) {
+      // 🧠 유형·쌍둥이·응용 패널 펼치기/접기
+      var abtn = e.target.closest('.analysis-toggle');
+      if (abtn) {
+        var prob = abtn.closest('.problem');
+        var box = prob && prob.querySelector('.analysis-box');
+        var abOpen = abtn.getAttribute('aria-expanded') === 'true';
+        abtn.setAttribute('aria-expanded', String(!abOpen));
+        if (box) box.hidden = abOpen;
+        return;
+      }
+      // 패널 안의 쌍둥이/응용 정답·풀이 접기/펼치기
+      var atog = e.target.closest('.ab-ans-toggle');
+      if (atog) {
+        var pane = atog.parentNode.querySelector('.ab-ans');
+        var atOpen = atog.getAttribute('aria-expanded') === 'true';
+        atog.setAttribute('aria-expanded', String(!atOpen));
+        atog.textContent = atOpen ? (atog.dataset.open || atog.textContent) : (atog.dataset.close || atog.textContent);
+        if (pane) pane.hidden = atOpen;
+        return;
+      }
       var btn = e.target.closest('.ans-toggle');
       if (btn) {
         var ans = btn.parentNode.querySelector('.answer');
@@ -1458,6 +1531,19 @@
     $('#sectionName').textContent = '불러오기 실패';
   }
 
+  // analysis.json은 pages.json과 함께 읽되, 실패해도 기본 앱(보기·필기·인쇄·정답)은 그대로 동작한다
+  function loadAnalysis() {
+    return fetch('./analysis.json', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('analysis.json HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (d) {
+        state.analysis = (d && typeof d === 'object' && !Array.isArray(d)) ? d : null;
+      })
+      .catch(function () { state.analysis = null; });
+  }
+
   function init() {
     fetch('pages.json', { cache: 'no-store' })
       .then(function (res) {
@@ -1467,6 +1553,9 @@
       .then(function (data) {
         if (!data || !Array.isArray(data.pages) || !data.pages.length) throw new Error('pages.json에 쪽이 없습니다');
         state.data = data;
+        return loadAnalysis();
+      })
+      .then(function () {
         buildChips();
         buildGrid();
         buildPrintPicker();

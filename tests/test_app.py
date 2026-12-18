@@ -135,6 +135,52 @@ async def main():
         await page.wait_for_timeout(150)
         await page.screenshot(path=os.path.join(SHOTS, "desktop_09_text_120_visual.png"))
 
+        # ── 텍스트 보기: 🧠 유형·난이도·쌍둥이·응용 (analysis.json) ──
+        aresp = await page.evaluate("async () => { const r = await fetch('./analysis.json', {cache:'no-store'}); const j = await r.json(); return { status: r.status, n: Object.keys(j).length, k: !!j['120-73'] }; }")
+        check("analysis: analysis.json loaded (HTTP 200 · 133 entries · key 120-73)", aresp["status"] == 200 and aresp["n"] == 133 and aresp["k"], aresp)
+        check("analysis: page 120 has 8 🧠 toggles", await page.locator(".text-sheet .analysis-toggle").count() == 8 and await page.locator(".text-sheet .problem[data-has-analysis='1']").count() == 8)
+        p73 = page.locator('.text-sheet .problem[data-key="120-73"]')
+        check("analysis: panel hidden by default", await p73.locator(".analysis-box").is_hidden())
+        check("analysis: 🧠 유형·쌍둥이·응용 toggle sits beside 정답 · 풀이 보기 in .ans-row", (await p73.locator(".ans-row .analysis-toggle").text_content()).strip() == "🧠 유형·쌍둥이·응용" and await p73.locator(".ans-row .ans-toggle").count() == 1 and await p73.locator(".ans-row .analysis-toggle").count() == 1)
+        await p73.locator(".analysis-toggle").click()
+        check("analysis: toggle opens .analysis-box", await p73.locator(".analysis-box").is_visible() and await p73.locator(".analysis-toggle").get_attribute("aria-expanded") == "true")
+        badges = [b.strip() for b in await p73.locator(".ab-badges .ab-badge").all_text_contents()]
+        check("analysis: badge row = 초5-1 · 2단원 약수와 배수 / 유형 / 중상 ★★★☆☆", len(badges) == 3 and badges[0] == "초5-1 · 2단원 약수와 배수" and badges[1] == "직사각형 만들기와 약수 쌍의 개수" and badges[2].startswith("중상") and "★★★☆☆" in badges[2] and await p73.locator(".ab-level").get_attribute("data-level") == "3", badges)
+        tq = await p73.locator(".ab-twin .ab-q").text_content()
+        aq = await p73.locator(".ab-applied .ab-q").text_content()
+        check("analysis: 쌍둥이/응용 headings + twin.q/applied.q bodies", "쌍둥이 문제" in (await p73.locator(".ab-twin .ab-part-title").text_content()) and "응용 문제" in (await p73.locator(".ab-applied .ab-part-title").text_content()) and "정사각형 60개" in tq and "정사각형 72개" in aq, (tq[:24], aq[:24]))
+        tbtn = p73.locator(".ab-twin .ab-ans-toggle")
+        abtn = p73.locator(".ab-applied .ab-ans-toggle")
+        check("analysis: 쌍둥이/응용 정답 toggles labeled and collapsed", (await tbtn.text_content()).strip() == "쌍둥이 정답 · 풀이" and (await abtn.text_content()).strip() == "응용 정답 · 풀이" and await p73.locator(".ab-twin .ab-ans").is_hidden() and await p73.locator(".ab-applied .ab-ans").is_hidden())
+        await tbtn.click()
+        ta = await p73.locator(".ab-twin .ab-ans").text_content()
+        check("analysis: 쌍둥이 정답·풀이 opens (answer + solution)", await p73.locator(".ab-twin .ab-ans").is_visible() and "6가지" in ta and "60의 약수" in ta and "쌍둥이 정답 숨기기" in (await tbtn.text_content()) and await p73.locator(".ab-applied .ab-ans").is_hidden(), ta[:70])
+        await abtn.click()
+        aa = await p73.locator(".ab-applied .ab-ans").text_content()
+        check("analysis: 응용 정답·풀이 opens (answer + solution)", await p73.locator(".ab-applied .ab-ans").is_visible() and "6가지" in aa and "72의 약수" in aa and "응용 정답 숨기기" in (await abtn.text_content()), aa[:70])
+        await p73.evaluate("el => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 130)")
+        await page.wait_for_timeout(120)
+        await page.screenshot(path=os.path.join(SHOTS, "desktop_09b_analysis_120_73.png"))
+        await tbtn.click(); await abtn.click(); await p73.locator(".analysis-toggle").click()
+        check("analysis: toggles close again", await p73.locator(".analysis-box").is_hidden() and await p73.locator(".ab-twin .ab-ans").is_hidden() and (await tbtn.text_content()).strip() == "쌍둥이 정답 · 풀이")
+        # rich() 렌더링: 98-2 이중부등호 □ · 99-5 ㉠~㉣
+        await page.locator(".chip[data-page='98']").click(); await page.wait_for_timeout(120)
+        p2 = page.locator('.text-sheet .problem[data-key="98-2"]')
+        await p2.locator(".analysis-toggle").click()
+        check("analysis 98-2: □ rendered as .sym.sq in twin", await p2.locator(".ab-twin .ab-q .sym.sq").count() >= 5, await p2.locator(".ab-twin .ab-q .sym.sq").count())
+        await page.locator(".chip[data-page='99']").click(); await page.wait_for_timeout(120)
+        p5 = page.locator('.text-sheet .problem[data-key="99-5"]')
+        await p5.locator(".analysis-toggle").click()
+        check("analysis 99-5: ㉠~㉣ rendered as .ci badges in twin/applied", await p5.locator(".ab-q .ci").count() >= 8, await p5.locator(".ab-q .ci").count())
+        # 133문제 전부 ${page}-${no} 키로 🧠 토글이 붙는지
+        total_trig = 0; total_prob = 0; keys_ok = True; miss_pages = []
+        for pgno in [98,99,100,101,102,103,104,105,106,107,108,109,110,116,117,118,119,120]:
+            await page.locator(f".chip[data-page='{pgno}']").click(); await page.wait_for_timeout(40)
+            r = await page.evaluate("""() => { const s = document.querySelector('.text-sheet'); const ps = [...s.querySelectorAll('.problem')]; return { page: s.dataset.page, probs: ps.length, trig: ps.filter(p => p.querySelector('.analysis-toggle') && p.dataset.key === s.dataset.page + '-' + p.dataset.no).length, box: ps.filter(p => p.querySelector('.analysis-box')).length }; }""")
+            total_prob += r["probs"]; total_trig += r["trig"]
+            if r["trig"] != r["probs"] or r["box"] != r["probs"]: miss_pages.append(r)
+        check("analysis: all 133 problems mapped to 133 🧠 toggles with ${page}-${no} keys", total_prob == 133 and total_trig == 133 and not miss_pages, (total_prob, total_trig, miss_pages[:3]))
+
         # back to image at page 98
         await page.locator("#modeImage").click()
         await page.locator(".chip", has_text="98").click()
@@ -339,6 +385,8 @@ async def main():
         check("print current: unit/section/page header", cur["unit"] == "2. 약수와 배수" and cur["label"] == "120쪽" and cur["range"] == "문제 73~80", (cur["unit"], cur["label"], cur["range"]))
         check("print current: 2 columns", cur["cols"] == 2, cur["cols"])
         check("print current: no answers / no 정답 text", cur["answers"] == 0 and not cur["ansWord"])
+        pcur_a = await page.evaluate("""() => { const r = document.querySelector('#printRoot'); return { boxes: r.querySelectorAll('.analysis-box, .analysis-toggle, .ab-ans-toggle, .ab-part, .ab-badges').length, words: ['쌍둥이 문제', '응용 문제', '유형·쌍둥이'].filter(w => r.textContent.includes(w)) }; }""")
+        check("print current: no analysis box / 🧠 toggle in printRoot", pcur_a["boxes"] == 0 and not pcur_a["words"], pcur_a)
 
         # 2) 전체 문제지 (18쪽 · 133문제)
         await page.locator("#btnPrint").click()
@@ -387,6 +435,8 @@ async def main():
         check("print all: every problem has work space", allinfo["workAll"])
         check("print all: no answers / no 정답 text", allinfo["answers"] == 0 and not allinfo["ansWord"])
         check("print all: no answer/explain leak per problem", len(allinfo["leaks"]) == 0, allinfo["leaks"])
+        pall_a = await page.evaluate("""() => { const r = document.querySelector('#printRoot'); return { boxes: r.querySelectorAll('.analysis-box, .analysis-toggle, .ab-ans-toggle, .ab-part, .ab-badges').length, words: ['쌍둥이 문제', '응용 문제', '유형·쌍둥이'].filter(w => r.textContent.includes(w)) }; }""")
+        check("print all: no analysis box / 🧠 toggle in printRoot", pall_a["boxes"] == 0 and not pall_a["words"], pall_a)
         check("print all: inline SVG visuals included, no answers in svg", allinfo["svgCount"] >= 7 and allinfo["svgNoAns"], allinfo["svgCount"])
         # 내용이 한 장 밖으로 넘치지 않는지 (인쇄 폭 182mm로 재서 확인)
         over = await page.evaluate("""() => {
@@ -432,6 +482,8 @@ async def main():
         }""")
         check("print answers: separate answer sheet with 133 items", "is-answers" in ans["cls"] and ans["items"] == 133 and ans["problems"] == 0, (ans["cls"], ans["items"], ans["problems"]))
         check("print answers: contains answers (3가지, 146cm)", ans["hasAns"])
+        pans_a = await page.evaluate("""() => { const r = document.querySelector('#printRoot'); return { boxes: r.querySelectorAll('.analysis-box, .analysis-toggle, .ab-ans-toggle, .ab-part, .ab-badges').length, words: ['쌍둥이 문제', '응용 문제', '유형·쌍둥이'].filter(w => r.textContent.includes(w)) }; }""")
+        check("print answers: no analysis box / 🧠 toggle in printRoot", pans_a["boxes"] == 0 and not pans_a["words"], pans_a)
 
         # 4) 브라우저에서 바로 인쇄(Ctrl+P)해도 지금 보는 쪽 문제지로 준비
         await page.evaluate("window.dispatchEvent(new Event('afterprint'))")
@@ -440,6 +492,8 @@ async def main():
         await page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
         fb = await page.evaluate("""() => { const r = document.querySelector('#printRoot'); const s = [...r.querySelectorAll('.pp-sheet')]; return { cls: r.className, pages: s.map(x => x.dataset.page), probs: [...r.querySelectorAll('.pp-problem')].map(e => e.dataset.no), answers: r.querySelectorAll('.answer, .ans-toggle, .ans-row').length }; }""")
         check("print fallback: beforeprint builds current page 99 worksheet", "is-worksheet" in fb["cls"] and fb["pages"] == ["99"] and fb["probs"] == [str(n) for n in range(5, 12)] and fb["answers"] == 0, fb)
+        fba = await page.evaluate("() => document.querySelector('#printRoot').querySelectorAll('.analysis-box, .analysis-toggle, .ab-ans-toggle').length")
+        check("print fallback: beforeprint worksheet has no analysis DOM", fba == 0, fba)
         await page.evaluate("window.dispatchEvent(new Event('afterprint'))")
 
         # ── 지정 쪽수 프린트: 시작~끝 범위 · 칩 복수 선택 · 실시간 요약 · 선택 쪽만 출력 ──
@@ -690,6 +744,24 @@ async def main():
         check("mobile text 120: no overflow with svg", sw4[0] <= sw4[1] + 1, sw4)
         await mpage.screenshot(path=os.path.join(SHOTS, "mobile_03b_text_120.png"))
 
+        # ── 모바일 390: 🧠 유형·쌍둥이·응용 패널 ──
+        mp73 = mpage.locator('.text-sheet .problem[data-key="120-73"]')
+        await mp73.locator(".analysis-toggle").tap()
+        await mpage.wait_for_timeout(120)
+        check("mobile analysis: panel opens (8 toggles on page 120)", await mp73.locator(".analysis-box").is_visible() and await mpage.locator(".text-sheet .analysis-toggle").count() == 8)
+        await mp73.locator(".ab-twin .ab-ans-toggle").tap()
+        await mp73.locator(".ab-applied .ab-ans-toggle").tap()
+        await mpage.wait_for_timeout(120)
+        check("mobile analysis: twin/applied answers open", await mp73.locator(".ab-twin .ab-ans").is_visible() and await mp73.locator(".ab-applied .ab-ans").is_visible())
+        malay = await mpage.evaluate("""() => { const b = document.querySelector('.problem[data-key="120-73"] .analysis-box'); const r = b.getBoundingClientRect(); const btn = document.querySelector('.problem[data-key="120-73"] .analysis-toggle').getBoundingClientRect(); return { sw: document.documentElement.scrollWidth, iw: innerWidth, overX: b.scrollWidth - b.clientWidth, left: r.left, right: r.right, btnH: btn.height, badgeOver: [...b.querySelectorAll('.ab-badge')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth + 1).length, qOver: [...b.querySelectorAll('.ab-q, .ab-a, .ab-sol')].filter(e => e.scrollWidth > e.clientWidth + 1).length }; }""")
+        check("mobile analysis: no horizontal overflow / clipped badge or text at 390px", malay["sw"] <= malay["iw"] + 1 and malay["overX"] <= 1 and malay["left"] >= 0 and malay["right"] <= malay["iw"] + 1 and malay["badgeOver"] == 0 and malay["qOver"] == 0 and malay["btnH"] >= 36, malay)
+        await mp73.scroll_into_view_if_needed()
+        await mpage.wait_for_timeout(120)
+        await mpage.screenshot(path=os.path.join(SHOTS, "mobile_03c_analysis_120_73.png"))
+        await mp73.locator(".analysis-toggle").tap()
+        await mpage.wait_for_timeout(80)
+        check("mobile analysis: panel closes again", await mp73.locator(".analysis-box").is_hidden())
+
         # drawer mobile
         await mpage.locator("#btnGrid").click()
         await mpage.wait_for_selector("#drawer:not([hidden])")
@@ -843,6 +915,23 @@ async def main():
 
         check("mobile: no console/page errors", len(merrors) == 0, merrors[:5])
         await mctx.close()
+
+        # ── analysis.json이 실패해도 기본 앱은 그대로 동작 ──
+        fctx = await browser.new_context(viewport={"width": 1280, "height": 900})
+        fpage = await fctx.new_page()
+        ferrs = []
+        fpage.on("pageerror", lambda e: ferrs.append(str(e)))
+        await fpage.route("**/analysis.json", lambda route: route.abort())
+        await fpage.goto(URL)
+        await fpage.wait_for_selector(".chip")
+        await fpage.locator(".chip[data-page='120']").click()
+        await fpage.locator("#modeText").click()
+        await fpage.wait_for_selector(".text-sheet")
+        await fpage.wait_for_timeout(150)
+        check("fallback: analysis.json blocked -> 8 problems render, 0 🧠 toggles, no page error", await fpage.locator(".text-sheet .problem").count() == 8 and await fpage.locator(".analysis-toggle").count() == 0 and await fpage.locator(".analysis-box").count() == 0 and len(ferrs) == 0, ferrs[:3])
+        await fpage.locator(".text-sheet .ans-toggle").first.click()
+        check("fallback: answer toggle still works without analysis.json", await fpage.locator(".text-sheet .answer").first.is_visible())
+        await fctx.close()
         await browser.close()
 
     fails = [r for r in results if not r[1]]

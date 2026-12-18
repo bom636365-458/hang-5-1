@@ -340,6 +340,56 @@ figure.vis .vis-svg { max-width: 560px; }
 .answer li b { font-weight: 800; }
 .answer .explain { margin: 6px 0 0; font-size: 13.5px; color: #5c4a46; line-height: 1.55; word-break: keep-all; }
 
+/* 텍스트 보기의 🧠 유형·난이도·쌍둥이·응용 패널 (기본은 접힘, 인쇄에는 넣지 않음) */
+.analysis-toggle {
+  margin-left: 6px;
+  border: 1.5px solid #b9cdf6; background: var(--brand-soft); color: var(--brand-dark);
+  border-radius: 9px; min-height: 36px; padding: 0 11px;
+  font-size: 13px; font-weight: 700;
+}
+.analysis-toggle[aria-expanded="true"] { border-color: var(--brand); background: var(--brand); color: #fff; }
+.analysis-box {
+  margin-top: 10px; padding: 12px 13px 13px;
+  border: 1.5px solid #c6d8fa; border-radius: 12px; background: #f5f9ff;
+  display: flex; flex-direction: column; gap: 10px;
+  overflow-wrap: anywhere;
+}
+.analysis-box[hidden] { display: none; }
+.ab-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ab-badge {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+  font-size: 12px; font-weight: 800; line-height: 1.35; color: var(--ink);
+  padding: 3px 9px; border-radius: 99px; border: 1px solid transparent;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.ab-unit { background: #e6eeff; color: #1b3f94; border-color: #c6d8fa; }
+.ab-type { background: #fff; color: var(--ink); border-color: #cfd8e6; }
+.ab-level { background: #fff7e0; color: #8a5a00; border-color: #f0d795; }
+.ab-level .ab-stars { letter-spacing: 1px; color: #d98e00; }
+.ab-level[data-level="1"], .ab-level[data-level="2"] { background: #e9f7ef; color: #14653f; border-color: #bfe3cf; }
+.ab-level[data-level="1"] .ab-stars, .ab-level[data-level="2"] .ab-stars { color: #16875a; }
+.ab-level[data-level="4"], .ab-level[data-level="5"] { background: var(--accent-soft); color: #a1281a; border-color: #ffc9be; }
+.ab-level[data-level="4"] .ab-stars, .ab-level[data-level="5"] .ab-stars { color: #e8503a; }
+.ab-part { background: #fff; border: 1px solid #dbe4f3; border-radius: 10px; padding: 10px 12px 11px; }
+.ab-part-title {
+  display: flex; align-items: center; gap: 5px; margin: 0 0 6px;
+  font-size: 13.5px; font-weight: 800; color: var(--brand-dark); letter-spacing: -.01em;
+}
+.ab-ico { font-size: 15px; line-height: 1; }
+.ab-q { margin: 0 0 8px; font-size: 15.5px; font-weight: 600; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+.ab-q:last-child { margin-bottom: 0; }
+.ab-ans-toggle {
+  border: 1.5px dashed #b9c3d3; background: transparent; color: var(--muted);
+  border-radius: 9px; min-height: 34px; padding: 0 10px;
+  font-size: 12.5px; font-weight: 700;
+}
+.ab-ans-toggle[aria-expanded="true"] { border-style: solid; border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.ab-ans { margin-top: 7px; padding: 9px 11px; border-radius: 9px; background: var(--accent-soft); border: 1px solid #ffd2c9; }
+.ab-ans[hidden] { display: none; }
+.ab-a { font-size: 15px; font-weight: 800; color: #b02615; word-break: keep-all; }
+.ab-a small { font-weight: 700; color: #8a4a40; margin-right: 6px; font-size: 12px; }
+.ab-sol { margin: 5px 0 0; font-size: 13.5px; color: #5c4a46; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+
 .page-note { text-align: center; color: var(--muted); font-size: 13px; margin: 12px 0 0; }
 .empty-gap {
   margin: 0 auto; max-width: 520px; text-align: center;
@@ -480,6 +530,10 @@ body.pen-on .dock-pill { border-color: var(--brand); background: var(--brand-sof
   .stage { padding: 10px 10px 8px; }
   .sheet-wrap { max-width: 620px; }
   .text-sheet { padding: 16px 14px 14px; }
+  .analysis-box { padding: 10px 10px 11px; gap: 8px; }
+  .ab-part { padding: 9px 10px 10px; }
+  .ab-q { font-size: 15px; }
+  .analysis-toggle { margin-left: 4px; padding: 0 9px; font-size: 12.5px; }
   .p-stem { font-size: 16px; }
   .p-expr { font-size: 17px; }
   .toolbar { padding: 6px 7px 4px; border-radius: 14px; }
@@ -777,6 +831,7 @@ body.print-measure #printRoot { display: block; position: absolute; left: -10000
   html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
   body > *:not(#printRoot) { display: none !important; }
   #printRoot { display: block !important; position: static !important; left: auto !important; top: auto !important; width: auto !important; }
+  .analysis-box, .analysis-toggle, .ab-ans-toggle { display: none !important; }
   .pp-sheet { break-after: page; page-break-after: always; }
   .pp-sheet:last-child { break-after: auto; page-break-after: auto; }
 }

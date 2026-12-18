@@ -115,6 +115,26 @@
       <strong>정답·풀이표 출력 (채점용)</strong>
       <span>답과 풀이가 들어 있어요 · 문제지와 따로 인쇄</span>
     </button>
+    <section class="pm-pick" id="pmPick" aria-labelledby="pmPickTitle">
+      <div class="pm-pick-head">
+        <strong id="pmPickTitle">지정 쪽수 출력</strong>
+        <span>시작~끝으로 범위를 고르거나, 쪽 번호를 눌러 띄엄띄엄 골라요</span>
+      </div>
+      <div class="pm-range">
+        <label class="pm-range-field"><span>시작 쪽</span><select id="pmStart" aria-label="시작 쪽"></select></label>
+        <span class="pm-range-tilde" aria-hidden="true">~</span>
+        <label class="pm-range-field"><span>끝 쪽</span><select id="pmEnd" aria-label="끝 쪽"></select></label>
+      </div>
+      <div id="pmChips" class="pm-chips" role="group" aria-label="인쇄할 쪽 번호 선택"></div>
+      <div class="pm-sel-summary">
+        <span id="pmSelCount" class="pm-sel-count" aria-live="polite">쪽을 선택하세요</span>
+        <span id="pmSelPages" class="pm-sel-pages"></span>
+      </div>
+      <div class="pm-pick-actions">
+        <button type="button" id="pmSelPrint" class="pm-go">선택한 쪽 문제지 출력</button>
+        <button type="button" id="pmSelAnswers" class="pm-go pm-go-sub">선택한 쪽 정답·풀이 출력</button>
+      </div>
+    </section>
   </div>
 </div>
 

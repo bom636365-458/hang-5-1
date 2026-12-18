@@ -39,7 +39,7 @@ body {
 }
 button, input { font: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-button:focus-visible, input:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
@@ -536,6 +536,52 @@ body.pen-on .dock-pill { border-color: var(--brand); background: var(--brand-sof
 .pm-opt:active { transform: translateY(1px); }
 .pm-opt-sub { border-style: dashed; }
 .pm-opt-sub strong { color: #b02615; }
+/* 지정 쪽수 출력 — 범위 드롭다운 + 쪽 번호 칩 + 선택 요약 + 출력 버튼 */
+.pm-pick {
+  display: flex; flex-direction: column; gap: 8px;
+  border: 1.5px solid var(--line); border-radius: 13px;
+  background: #f8faff; padding: 10px 10px 11px;
+}
+.pm-pick-head { display: flex; flex-direction: column; gap: 1px; padding: 0 2px; }
+.pm-pick-head strong { font-size: 15.5px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+.pm-pick-head span { font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.4; }
+.pm-range { display: flex; align-items: center; gap: 6px; }
+.pm-range-field { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; margin: 0; }
+.pm-range-field > span { flex: none; font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.pm-range-field select {
+  flex: 1 1 auto; min-width: 0; width: 100%; height: 42px; padding: 0 6px 0 10px;
+  border: 1.5px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--ink);
+  font-weight: 800; font-size: 14.5px; font-variant-numeric: tabular-nums;
+}
+.pm-range-tilde { flex: none; color: var(--muted); font-weight: 800; }
+.pm-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.pm-chip {
+  height: 40px; padding: 0; border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--paper); color: var(--ink);
+  font-weight: 800; font-size: 14.5px; font-variant-numeric: tabular-nums; line-height: 1;
+}
+.pm-chip:hover, .pm-chip:focus-visible { border-color: var(--brand); background: var(--brand-soft); }
+.pm-chip:active { transform: translateY(1px); }
+.pm-chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .14); }
+.pm-sel-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 20px; padding: 0 2px; }
+.pm-sel-count { flex: none; font-size: 13.5px; font-weight: 800; color: var(--brand-dark); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pm-sel-pages { min-width: 0; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.pm-pick-actions { display: flex; gap: 8px; }
+.pm-go {
+  flex: 1.25 1 0; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px;
+  border: 1.5px solid var(--brand); background: var(--brand); color: #fff;
+  font-weight: 800; font-size: 14.5px; letter-spacing: -.01em; white-space: nowrap;
+}
+.pm-go:hover, .pm-go:focus-visible { background: var(--brand-dark); border-color: var(--brand-dark); }
+.pm-go:active { transform: translateY(1px); }
+.pm-go:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.pm-go-sub { flex: 1 1 0; border: 1.5px dashed #d8a59c; background: var(--paper); color: #b02615; font-size: 13px; }
+.pm-go-sub:hover, .pm-go-sub:focus-visible { background: var(--accent-soft); border-color: #b02615; color: #b02615; }
+@media (max-width: 430px) {
+  .pm-pick-actions { flex-direction: column; }
+  .pm-go { flex: none; width: 100%; }
+  .pm-go-sub { min-height: 40px; }
+}
 
 /* ─────────── 프린트 전용 문제지 (화면에서는 숨김) ───────────
    A4 210×297mm, 위아래 12mm · 좌우 14mm 여백 → 본문 182×273mm.

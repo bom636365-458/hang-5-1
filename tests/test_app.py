@@ -442,6 +442,192 @@ async def main():
         check("print fallback: beforeprint builds current page 99 worksheet", "is-worksheet" in fb["cls"] and fb["pages"] == ["99"] and fb["probs"] == [str(n) for n in range(5, 12)] and fb["answers"] == 0, fb)
         await page.evaluate("window.dispatchEvent(new Event('afterprint'))")
 
+        # ── 지정 쪽수 프린트: 시작~끝 범위 · 칩 복수 선택 · 실시간 요약 · 선택 쪽만 출력 ──
+        await page.locator(".chip", has_text="120").click()
+        await page.wait_for_timeout(150)
+        await page.locator("#btnPrint").click()
+        await page.wait_for_timeout(150)
+        check("pick: section visible in print modal", await page.locator("#pmPick").is_visible())
+        expect_chips = [str(n) for n in list(range(98, 111)) + list(range(116, 121))]
+        pick_chips = [t.strip() for t in await page.locator("#pmChips .pm-chip").all_text_contents()]
+        check("pick: 18 chips for existing pages only (no 111~115)", pick_chips == expect_chips, pick_chips)
+        s_opts = await page.locator("#pmStart option").all_text_contents()
+        e_opts = await page.locator("#pmEnd option").all_text_contents()
+        check("pick: start/end selects list the same 18 pages", s_opts == [n + "쪽" for n in expect_chips] and e_opts == s_opts, (len(s_opts), s_opts[:2], e_opts[:2]))
+        check("pick: default = current page 120 only (1쪽 · 8문제 선택됨)",
+              (await page.locator("#pmSelCount").text_content()).strip() == "1쪽 · 8문제 선택됨"
+              and await page.locator("#pmStart").input_value() == "120" and await page.locator("#pmEnd").input_value() == "120"
+              and [t.strip() for t in await page.locator("#pmChips .pm-chip.is-on").all_text_contents()] == ["120"],
+              (await page.locator("#pmSelCount").text_content()).strip())
+        # 시작/끝 드롭다운 → 해당 범위 칩 자동 선택 + 실시간 요약
+        await page.select_option("#pmStart", "98")
+        check("pick: start 98 with end 120 -> all 18 chips on", await page.locator("#pmChips .pm-chip.is-on").count() == 18, await page.locator("#pmChips .pm-chip.is-on").count())
+        await page.select_option("#pmEnd", "100")
+        on_pages = [t.strip() for t in await page.locator("#pmChips .pm-chip.is-on").all_text_contents()]
+        check("pick: end 100 -> chips 98,99,100 auto-selected", on_pages == ["98", "99", "100"], on_pages)
+        check("pick: live summary 3쪽 · 19문제 선택됨", (await page.locator("#pmSelCount").text_content()).strip() == "3쪽 · 19문제 선택됨", await page.locator("#pmSelCount").text_content())
+        check("pick: aria-pressed follows selection", await page.locator('#pmChips .pm-chip[data-page="98"]').get_attribute("aria-pressed") == "true"
+              and await page.locator('#pmChips .pm-chip[data-page="101"]').get_attribute("aria-pressed") == "false")
+        # 시작이 끝보다 뒤면 반대쪽이 따라온다
+        await page.select_option("#pmStart", "105")
+        check("pick: start past end -> end follows to 105 (1쪽 · 8문제 선택됨)",
+              await page.locator("#pmEnd").input_value() == "105"
+              and (await page.locator("#pmSelCount").text_content()).strip() == "1쪽 · 8문제 선택됨",
+              (await page.locator("#pmEnd").input_value(), (await page.locator("#pmSelCount").text_content()).strip()))
+        await page.select_option("#pmEnd", "110")
+        check("pick: range 105~110 -> 6쪽 · 42문제 선택됨", (await page.locator("#pmSelCount").text_content()).strip() == "6쪽 · 42문제 선택됨", await page.locator("#pmSelCount").text_content())
+        # 칩 직접 탭: 98 더하고, 120 더하고, 107 빼기 → 띄엄띄엄 복수 선택
+        await page.locator('#pmChips .pm-chip[data-page="98"]').click()
+        await page.locator('#pmChips .pm-chip[data-page="120"]').click()
+        await page.locator('#pmChips .pm-chip[data-page="107"]').click()
+        on_pages = [t.strip() for t in await page.locator("#pmChips .pm-chip.is-on").all_text_contents()]
+        check("pick: chip add/remove -> 98,105,106,108,109,110,120", on_pages == ["98", "105", "106", "108", "109", "110", "120"], on_pages)
+        check("pick: summary 7쪽 · 46문제 선택됨 + page list 98, 105~106, 108~110, 120쪽",
+              (await page.locator("#pmSelCount").text_content()).strip() == "7쪽 · 46문제 선택됨"
+              and (await page.locator("#pmSelPages").text_content()).strip() == "98, 105~106, 108~110, 120쪽",
+              ((await page.locator("#pmSelCount").text_content()).strip(), (await page.locator("#pmSelPages").text_content()).strip()))
+        check("pick: selects follow min/max of chips (98, 120)",
+              await page.locator("#pmStart").input_value() == "98" and await page.locator("#pmEnd").input_value() == "120")
+        lay = await page.evaluate("""() => {
+            const panel = document.querySelector('.pm-panel');
+            const pr = panel.getBoundingClientRect();
+            const clip = s => { const e = document.querySelector(s); return e ? e.scrollWidth > e.clientWidth + 1 : true; };
+            const card = document.querySelector('#pmPick').getBoundingClientRect();
+            const chips = [...document.querySelectorAll('#pmChips .pm-chip')].map(c => c.getBoundingClientRect());
+            const vis = s => { const b = document.querySelector(s).getBoundingClientRect(); return b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1; };
+            return { panelIn: pr.left >= 0 && pr.top >= 0 && pr.right <= innerWidth + 1 && pr.bottom <= innerHeight + 1,
+                     pOverX: panel.scrollWidth - panel.clientWidth, docOverX: document.documentElement.scrollWidth - innerWidth,
+                     clipped: ['#pmSelPrint', '#pmSelAnswers', '#pmSelCount', '#pmStart', '#pmEnd'].filter(clip),
+                     chipsIn: chips.length === 18 && chips.every(c => c.left >= card.left - 1 && c.right <= card.right + 1 && c.height >= 36 && c.width >= 36),
+                     btnsVis: vis('#pmSelPrint') && vis('#pmSelAnswers'),
+                     sideBySide: Math.abs(document.querySelector('#pmSelPrint').getBoundingClientRect().top - document.querySelector('#pmSelAnswers').getBoundingClientRect().top) < 3 };
+        }""")
+        check("pick desktop layout: modal in viewport, no clip/h-overflow, 18 chips >=36px, buttons visible side by side",
+              lay["panelIn"] and lay["pOverX"] <= 1 and lay["docOverX"] <= 1 and not lay["clipped"] and lay["chipsIn"] and lay["btnsVis"] and lay["sideBySide"], lay)
+        await page.screenshot(path=os.path.join(SHOTS, "desktop_13_print_pick.png"))
+
+        # 지정 쪽 문제지 출력 (띄엄띄엄 7쪽 · 답 제외)
+        c_before = await page.evaluate("window.__printCalls")
+        await page.locator("#pmSelPrint").click()
+        await page.wait_for_timeout(250)
+        check("pick print: window.print called once, menu closed", await page.evaluate("window.__printCalls") == c_before + 1 and await page.locator("#printMenu").is_hidden(),
+              await page.evaluate("window.__printCalls"))
+        selinfo = await page.evaluate("""async () => {
+            const r = document.querySelector('#printRoot');
+            const data = await (await fetch('pages.json')).json();
+            const sheets = [...r.querySelectorAll('.pp-sheet')];
+            const probs = [...r.querySelectorAll('.pp-problem')];
+            const leaks = [];
+            for (const sh of sheets) {
+                const pg = data.pages.find(p => String(p.page) === sh.dataset.page);
+                const got = [...sh.querySelectorAll('.pp-problem')].map(e => String(e.dataset.no)).join(',');
+                if (pg && got !== pg.problems.map(p => String(p.no)).join(',')) leaks.push('order ' + pg.page);
+                sh.querySelectorAll('.pp-problem').forEach(e => {
+                    const pr = pg.problems.find(p => String(p.no) === e.dataset.no);
+                    const c = e.cloneNode(true); c.querySelectorAll('.p-no').forEach(n => n.remove()); const t = c.textContent;
+                    if (pr && pr.explain && pr.explain.length >= 8 && t.includes(pr.explain.slice(0, 14))) leaks.push('explain ' + pg.page + '-' + pr.no);
+                });
+            }
+            return { cls: r.className, sheets: sheets.length, pages: sheets.map(s => s.dataset.page), problems: probs.length,
+                     labels: sheets.map(s => s.querySelector('.pp-meta .pp-page').textContent).join(','),
+                     docHeads: r.querySelectorAll('.pp-doc-head').length, docHead: (r.querySelector('.pp-doc-head') || { textContent: '' }).textContent,
+                     answers: r.querySelectorAll('.answer, .ans-toggle, .ans-row, .explain, .ans-main').length,
+                     ansWord: r.textContent.includes('정답'),
+                     cols: sheets.every(s => s.querySelectorAll('.pp-col').length === 2),
+                     work: probs.every(e => e.querySelector('.pp-work')), leaks: leaks.slice(0, 5) };
+        }""")
+        check("pick print: 7 sheets only for chosen pages", selinfo["pages"] == ["98", "105", "106", "108", "109", "110", "120"], selinfo["pages"])
+        check("pick print: 46 problems, order within each page kept", selinfo["problems"] == 46 and not selinfo["leaks"], (selinfo["problems"], selinfo["leaks"]))
+        check("pick print: doc head only on first sheet, for the selection (98, 105~106, 108~110, 120쪽 · 7쪽 · 46문제)",
+              selinfo["docHeads"] == 1 and "98, 105~106, 108~110, 120쪽 · 7쪽 · 46문제" in selinfo["docHead"] and "답·풀이 없음" in selinfo["docHead"],
+              selinfo["docHead"])
+        check("pick print: no answers / no 정답 text / 2 cols / work space",
+              selinfo["answers"] == 0 and not selinfo["ansWord"] and selinfo["cols"] and selinfo["work"],
+              (selinfo["answers"], selinfo["ansWord"], selinfo["cols"], selinfo["work"]))
+        checker = await page.evaluate("""() => {
+            document.body.classList.add('print-measure');
+            const colOver = [...document.querySelectorAll('#printRoot .pp-col')].filter(c => c.scrollHeight > c.clientHeight + 2).length;
+            const sheetOver = [...document.querySelectorAll('#printRoot .pp-sheet')].filter(s => s.scrollHeight > s.clientHeight + 2).length;
+            document.body.classList.remove('print-measure');
+            return { colOver, sheetOver };
+        }""")
+        check("pick print: no column/sheet overflow", checker["colOver"] == 0 and checker["sheetOver"] == 0, checker)
+
+        # 같은 쪽에서 다시 열면 선택 유지 → 선택한 쪽 정답·풀이 출력
+        await page.locator("#btnPrint").click()
+        await page.wait_for_timeout(120)
+        check("pick: reopening on same page keeps the chosen 7 pages", (await page.locator("#pmSelCount").text_content()).strip() == "7쪽 · 46문제 선택됨",
+              (await page.locator("#pmSelCount").text_content()).strip())
+        c_before = await page.evaluate("window.__printCalls")
+        await page.locator("#pmSelAnswers").click()
+        await page.wait_for_timeout(250)
+        ans7 = await page.evaluate("""() => {
+            const r = document.querySelector('#printRoot');
+            return { cls: r.className, items: r.querySelectorAll('.ans-item').length,
+                     blocks: [...r.querySelectorAll('.ans-page-block')].map(b => b.dataset.page),
+                     head: (r.querySelector('.ans-doc-head') || { textContent: '' }).textContent,
+                     hasAns: r.textContent.includes('146cm') && r.textContent.includes('3가지'),
+                     no99: r.querySelectorAll('.ans-item[data-no="5"]').length };
+        }""")
+        check("pick answers: answer sheet for chosen pages only (7 blocks, 46 items, problem 5 of p99 absent)",
+              "is-answers" in ans7["cls"] and ans7["blocks"] == ["98", "105", "106", "108", "109", "110", "120"] and ans7["items"] == 46 and ans7["no99"] == 0,
+              (ans7["blocks"], ans7["items"], ans7["no99"]))
+        check("pick answers: head for selection, answers included, print called",
+              "98, 105~106, 108~110, 120쪽 · 7쪽 · 46문제" in ans7["head"] and ans7["hasAns"] and await page.evaluate("window.__printCalls") == c_before + 1,
+              ans7["head"])
+
+        # 다른 쪽으로 넘어가면 그 쪽으로 초기화
+        await page.locator(".chip", has_text="104").click()
+        await page.wait_for_timeout(120)
+        await page.locator("#btnPrint").click()
+        await page.wait_for_timeout(120)
+        check("pick: after moving to 104 the menu starts from 104 (1쪽 · 8문제 선택됨)",
+              (await page.locator("#pmSelCount").text_content()).strip() == "1쪽 · 8문제 선택됨" and await page.locator("#pmStart").input_value() == "104",
+              ((await page.locator("#pmSelCount").text_content()).strip(), await page.locator("#pmStart").input_value()))
+        # 모두 해제 → 안내 + 버튼 비활성 → 다시 탭하면 복구
+        await page.locator('#pmChips .pm-chip[data-page="104"]').click()
+        check("pick: empty selection shows hint and disables both print buttons",
+              (await page.locator("#pmSelCount").text_content()).strip() == "쪽을 선택하지 않았어요"
+              and await page.locator("#pmSelPrint").is_disabled() and await page.locator("#pmSelAnswers").is_disabled(),
+              (await page.locator("#pmSelCount").text_content()).strip())
+        await page.locator('#pmChips .pm-chip[data-page="104"]').click()
+        check("pick: tapping a chip again re-enables printing", await page.locator("#pmSelPrint").is_enabled() and (await page.locator("#pmSelCount").text_content()).strip() == "1쪽 · 8문제 선택됨")
+        # 단일 쪽 지정 출력: 1장 · 문서 머리글 없음 · 정답 없음
+        await page.locator("#pmSelPrint").click()
+        await page.wait_for_timeout(250)
+        one = await page.evaluate("""() => { const r = document.querySelector('#printRoot'); return { sheets: r.querySelectorAll('.pp-sheet').length, pages: [...r.querySelectorAll('.pp-sheet')].map(s => s.dataset.page), probs: [...r.querySelectorAll('.pp-problem')].map(e => e.dataset.no), docHeads: r.querySelectorAll('.pp-doc-head').length, answers: r.querySelectorAll('.answer, .ans-toggle, .ans-row, .explain, .ans-main').length, ansWord: r.textContent.includes('정답') }; }""")
+        check("pick print single (104): 1 sheet, problems 44~51, no doc head, no answers",
+              one["sheets"] == 1 and one["pages"] == ["104"] and one["probs"] == [str(n) for n in range(44, 52)] and one["docHeads"] == 0 and one["answers"] == 0 and not one["ansWord"], one)
+
+        # 98, 105, 120 세 쪽 띄엄띄엄 고르기 → 문제지 + 정답·풀이 연속 출력
+        await page.locator("#btnPrint").click()
+        await page.wait_for_timeout(120)
+        await page.locator('#pmChips .pm-chip[data-page="104"]').click()   # 현재 쪽 해제
+        for pg in ("98", "105", "120"):
+            await page.locator(f'#pmChips .pm-chip[data-page="{pg}"]').click()
+        check("pick: 98,105,120 -> 3쪽 · 20문제 선택됨, selects 98~120",
+              (await page.locator("#pmSelCount").text_content()).strip() == "3쪽 · 20문제 선택됨"
+              and (await page.locator("#pmSelPages").text_content()).strip() == "98, 105, 120쪽"
+              and await page.locator("#pmStart").input_value() == "98" and await page.locator("#pmEnd").input_value() == "120",
+              ((await page.locator("#pmSelCount").text_content()).strip(), (await page.locator("#pmSelPages").text_content()).strip()))
+        await page.screenshot(path=os.path.join(SHOTS, "desktop_13_print_pick.png"))
+        await page.locator("#pmSelPrint").click()
+        await page.wait_for_timeout(250)
+        expect3 = [str(n) for n in range(1, 5)] + [str(n) for n in range(52, 60)] + [str(n) for n in range(73, 81)]
+        three = await page.evaluate("""() => { const r = document.querySelector('#printRoot'); const s = [...r.querySelectorAll('.pp-sheet')]; return { sheets: s.length, pages: s.map(x => x.dataset.page), probs: [...r.querySelectorAll('.pp-problem')].map(e => e.dataset.no), docHead: (r.querySelector('.pp-doc-head') || { textContent: '' }).textContent, answers: r.querySelectorAll('.answer, .ans-toggle, .ans-row, .explain, .ans-main').length, ansWord: r.textContent.includes('정답'), cols: s.every(x => x.querySelectorAll('.pp-col').length === 2), work: [...r.querySelectorAll('.pp-problem')].every(e => e.querySelector('.pp-work')) }; }""")
+        check("pick print 3: sheets 98,105,120 with 20 problems (1~4, 52~59, 73~80)", three["sheets"] == 3 and three["pages"] == ["98", "105", "120"] and three["probs"] == expect3, (three["pages"], len(three["probs"])))
+        check("pick print 3: doc head 98, 105, 120쪽 · 3쪽 · 20문제, no answers, 2 cols, work space",
+              "98, 105, 120쪽 · 3쪽 · 20문제" in three["docHead"] and three["answers"] == 0 and not three["ansWord"] and three["cols"] and three["work"], three["docHead"])
+        await page.locator("#btnPrint").click()
+        await page.wait_for_timeout(120)
+        await page.locator("#pmSelAnswers").click()
+        await page.wait_for_timeout(250)
+        an3 = await page.evaluate("""() => { const r = document.querySelector('#printRoot'); return { cls: r.className, items: [...r.querySelectorAll('.ans-item')].map(e => e.dataset.no), blocks: [...r.querySelectorAll('.ans-page-block')].map(b => b.dataset.page), head: (r.querySelector('.ans-doc-head') || { textContent: '' }).textContent, hasAns: r.textContent.includes('146cm') && r.textContent.includes('3가지'), no5: r.querySelectorAll('.ans-item[data-no="5"]').length }; }""")
+        check("pick answers 3: only 98,105,120 blocks with 20 items (no p99 problem 5)",
+              "is-answers" in an3["cls"] and an3["blocks"] == ["98", "105", "120"] and an3["items"] == expect3 and an3["no5"] == 0,
+              (an3["blocks"], len(an3["items"]), an3["no5"]))
+        check("pick answers 3: head for selection and answers present", "98, 105, 120쪽 · 3쪽 · 20문제" in an3["head"] and an3["hasAns"], an3["head"])
+
         check("desktop: no console/page errors", len(errors) == 0, (errors[:5], bad[:5]))
         await ctx.close()
 
@@ -573,6 +759,87 @@ async def main():
         check("mobile print: current page 120 worksheet, print called", mob["sheets"] == 1 and mob["pages"] == ["120"] and mob["calls"] == 1 and mob["answers"] == 0, mob)
         sw5 = await mpage.evaluate("() => [document.documentElement.scrollWidth, innerWidth]")
         check("mobile print: no horizontal overflow after print build", sw5[0] <= sw5[1] + 1, sw5)
+
+        # ── 모바일 390: 지정 쪽수 선택(칩·드롭다운) · 요약 · 선택 쪽 출력 ──
+        await mpage.locator("#btnPrint").click()
+        await mpage.wait_for_timeout(200)
+        check("mobile pick: section visible", await mpage.locator("#pmPick").is_visible())
+        check("mobile pick: default = current page 120 (1쪽 · 8문제 선택됨)", (await mpage.locator("#pmSelCount").text_content()).strip() == "1쪽 · 8문제 선택됨", await mpage.locator("#pmSelCount").text_content())
+        await mpage.locator('#pmChips .pm-chip[data-page="98"]').tap()
+        await mpage.locator('#pmChips .pm-chip[data-page="105"]').tap()
+        await mpage.wait_for_timeout(150)
+        check("mobile pick: tap chips 98,105 -> 3쪽 · 20문제 선택됨, 98, 105, 120쪽",
+              (await mpage.locator("#pmSelCount").text_content()).strip() == "3쪽 · 20문제 선택됨"
+              and (await mpage.locator("#pmSelPages").text_content()).strip() == "98, 105, 120쪽"
+              and await mpage.locator("#pmStart").input_value() == "98" and await mpage.locator("#pmEnd").input_value() == "120",
+              ((await mpage.locator("#pmSelCount").text_content()).strip(), await mpage.locator("#pmStart").input_value(), await mpage.locator("#pmEnd").input_value()))
+        mlay = await mpage.evaluate("""() => {
+            const panel = document.querySelector('.pm-panel');
+            const pr = panel.getBoundingClientRect();
+            const card = document.querySelector('#pmPick').getBoundingClientRect();
+            const chips = [...document.querySelectorAll('#pmChips .pm-chip')].map(c => c.getBoundingClientRect());
+            const clip = s => { const e = document.querySelector(s); return e ? e.scrollWidth > e.clientWidth + 1 : true; };
+            const vis = s => { const b = document.querySelector(s).getBoundingClientRect(); return b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1; };
+            return { panelIn: pr.left >= 0 && pr.top >= 0 && pr.right <= innerWidth + 1 && pr.bottom <= innerHeight + 1,
+                     pOverX: panel.scrollWidth - panel.clientWidth, docOverX: document.documentElement.scrollWidth - innerWidth,
+                     clipped: ['#pmSelPrint', '#pmSelAnswers', '#pmSelCount', '#pmStart', '#pmEnd'].filter(clip),
+                     chipsIn: chips.length === 18 && chips.every(c => c.left >= card.left - 1 && c.right <= card.right + 1 && c.height >= 36 && c.width >= 36),
+                     minH: Math.min(...chips.map(c => Math.round(c.height))), minW: Math.min(...chips.map(c => Math.round(c.width))),
+                     btnsVis: vis('#pmSelPrint') && vis('#pmSelAnswers'),
+                     stacked: document.querySelector('#pmSelAnswers').getBoundingClientRect().top >= document.querySelector('#pmSelPrint').getBoundingClientRect().bottom - 1 };
+        }""")
+        check("mobile pick layout: panel inside 390x844, no clip/h-overflow, 18 chips >=36px, both buttons visible (stacked)",
+              mlay["panelIn"] and mlay["pOverX"] <= 1 and mlay["docOverX"] <= 1 and not mlay["clipped"] and mlay["chipsIn"] and mlay["btnsVis"] and mlay["stacked"], mlay)
+        await mpage.screenshot(path=os.path.join(SHOTS, "mobile_07_print_pick.png"))
+        await mpage.locator("#pmSelPrint").scroll_into_view_if_needed()
+        await mpage.wait_for_timeout(100)
+        abox = await mpage.locator("#pmSelAnswers").bounding_box()
+        check("mobile pick: selected-answers button reachable inside viewport", abox["y"] >= 0 and abox["y"] + abox["height"] <= 845, abox)
+        await mpage.screenshot(path=os.path.join(SHOTS, "mobile_08_print_pick_bottom.png"))
+        c0 = await mpage.evaluate("window.__printCalls")
+        await mpage.locator("#pmSelPrint").click()
+        await mpage.wait_for_timeout(250)
+        mobsel = await mpage.evaluate("""() => { const r = document.querySelector('#printRoot'); return { sheets: r.querySelectorAll('.pp-sheet').length, pages: [...r.querySelectorAll('.pp-sheet')].map(s => s.dataset.page), problems: r.querySelectorAll('.pp-problem').length, answers: r.querySelectorAll('.answer, .ans-toggle, .ans-row, .explain, .ans-main').length, ansWord: r.textContent.includes('정답'), docHead: (r.querySelector('.pp-doc-head') || { textContent: '' }).textContent, printCalls: window.__printCalls }; }""")
+        check("mobile pick print: 3 sheets 98,105,120 · 20 problems · no answers · print called",
+              mobsel["sheets"] == 3 and mobsel["pages"] == ["98", "105", "120"] and mobsel["problems"] == 20 and mobsel["answers"] == 0 and not mobsel["ansWord"] and mobsel["printCalls"] == c0 + 1, mobsel)
+        sw6 = await mpage.evaluate("() => [document.documentElement.scrollWidth, innerWidth]")
+        check("mobile pick print: no horizontal overflow after build", sw6[0] <= sw6[1] + 1, sw6)
+        # 같은 쪽에서 다시 열면 선택 유지 → 정답·풀이 출력
+        await mpage.locator("#btnPrint").click()
+        await mpage.wait_for_timeout(150)
+        check("mobile pick: reopening keeps selection", (await mpage.locator("#pmSelCount").text_content()).strip() == "3쪽 · 20문제 선택됨", await mpage.locator("#pmSelCount").text_content())
+        await mpage.locator("#pmSelAnswers").click()
+        await mpage.wait_for_timeout(250)
+        mobans = await mpage.evaluate("""() => { const r = document.querySelector('#printRoot'); return { cls: r.className, blocks: [...r.querySelectorAll('.ans-page-block')].map(b => b.dataset.page), items: r.querySelectorAll('.ans-item').length, head: (r.querySelector('.ans-doc-head') || { textContent: '' }).textContent, hasAns: r.textContent.includes('146cm') && r.textContent.includes('3가지') }; }""")
+        check("mobile pick answers: 98,105,120 blocks · 20 answer items · answers present",
+              "is-answers" in mobans["cls"] and mobans["blocks"] == ["98", "105", "120"] and mobans["items"] == 20 and mobans["hasAns"] and "98, 105, 120쪽 · 3쪽 · 20문제" in mobans["head"], (mobans["blocks"], mobans["items"]))
+        # 드롭다운으로 범위(116~118) → 칩 자동 선택, 다시 칩으로 117 빼고 120 더하기
+        await mpage.locator("#btnPrint").click()
+        await mpage.wait_for_timeout(150)
+        await mpage.select_option("#pmStart", "116")
+        await mpage.select_option("#pmEnd", "118")
+        await mpage.wait_for_timeout(100)
+        check("mobile pick: selects 116~118 -> 3쪽 · 24문제 선택됨, chips 116,117,118",
+              (await mpage.locator("#pmSelCount").text_content()).strip() == "3쪽 · 24문제 선택됨"
+              and [t.strip() for t in await mpage.locator("#pmChips .pm-chip.is-on").all_text_contents()] == ["116", "117", "118"],
+              (await mpage.locator("#pmSelCount").text_content()).strip())
+        await mpage.locator('#pmChips .pm-chip[data-page="117"]').tap()
+        await mpage.locator('#pmChips .pm-chip[data-page="120"]').tap()
+        check("mobile pick: chip remove 117 + add 120 -> 3쪽 · 24문제 선택됨, chips 116,118,120",
+              (await mpage.locator("#pmSelCount").text_content()).strip() == "3쪽 · 24문제 선택됨"
+              and [t.strip() for t in await mpage.locator("#pmChips .pm-chip.is-on").all_text_contents()] == ["116", "118", "120"],
+              [t.strip() for t in await mpage.locator("#pmChips .pm-chip.is-on").all_text_contents()])
+        for pg in ("116", "118", "120"):
+            await mpage.locator(f'#pmChips .pm-chip[data-page="{pg}"]').tap()
+        await mpage.wait_for_timeout(100)
+        check("mobile pick: deselect all -> hint + disabled print buttons",
+              (await mpage.locator("#pmSelCount").text_content()).strip() == "쪽을 선택하지 않았어요"
+              and await mpage.locator("#pmSelPrint").is_disabled() and await mpage.locator("#pmSelAnswers").is_disabled(),
+              (await mpage.locator("#pmSelCount").text_content()).strip())
+        await mpage.locator("#printMenu .pm-close").click()
+        check("mobile pick: close button closes menu", await mpage.locator("#printMenu").is_hidden())
+        sw7 = await mpage.evaluate("() => [document.documentElement.scrollWidth, innerWidth]")
+        check("mobile pick: no horizontal overflow after closing", sw7[0] <= sw7[1] + 1, sw7)
 
         check("mobile: no console/page errors", len(merrors) == 0, merrors[:5])
         await mctx.close()

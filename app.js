@@ -26,7 +26,9 @@
     inkHidden: false,
     activePage: null,
     dockCollapsed: false, // 하단 필기 도구를 접었는지
-    printKind: null      // null | 'current' | 'all' | 'answers' — 마지막으로 만든 인쇄 문제지
+    printKind: null,     // null | 'current' | 'all' | 'answers' | 'selected' | 'selected-answers' — 마지막으로 만든 인쇄 문제지
+    printSelected: {},   // 인쇄 메뉴에서 지정 쪽수로 고른 쪽 { pageNo: true }
+    printAnchorIdx: null // 인쇄 메뉴를 마지막으로 열었던 쪽 — 다른 쪽으로 넘어가면 그 쪽으로 초기화
   };
 
   var inkStore = {};      // pageNo -> {strokes:[], history:[]}
@@ -663,10 +665,11 @@
       '<div class="pp-work" aria-hidden="true"></div>';
     return el;
   }
-  function printSheetShellHTML(pg, cont, withDocHead) {
+  function printSheetShellHTML(pg, cont, withDocHead, docPages) {
+    var list = (docPages && docPages.length) ? docPages : state.data.pages;
     var docHead = withDocHead
-      ? '<div class="pp-doc-head"><strong>초 5-1 일품 · 다시 풀기 문제지</strong><span>' + esc(rangeTextOf(state.data.pages)) + '쪽 · ' +
-        state.data.pages.length + '쪽 · ' + countProblems(state.data.pages) + '문제</span><span class="pp-doc-note">답·풀이 없음</span></div>'
+      ? '<div class="pp-doc-head"><strong>초 5-1 일품 · 다시 풀기 문제지</strong><span>' + esc(rangeTextOf(list)) + '쪽 · ' +
+        list.length + '쪽 · ' + countProblems(list) + '문제</span><span class="pp-doc-note">답·풀이 없음</span></div>'
       : '';
     return '<section class="pp-sheet" data-page="' + pg.page + '">' +
       '<header class="pp-head">' + docHead +
@@ -724,7 +727,7 @@
       // 첫 장에는 문서 머리글이 붙어서 본문이 조금 낮으므로 두 가지를 따로 잰다.
       function bodyAvailMm(withDocHead) {
         var probe = document.createElement('div');
-        probe.innerHTML = printSheetShellHTML(pages[0], false, withDocHead);
+        probe.innerHTML = printSheetShellHTML(pages[0], false, withDocHead, pages);
         var probeSheet = probe.firstChild;
         root.appendChild(probeSheet);
         var bodyEl = probeSheet.querySelector('.pp-body');
@@ -763,7 +766,7 @@
       var frag = document.createDocumentFragment();
       sheets.forEach(function (sh, si) {
         var holder = document.createElement('div');
-        holder.innerHTML = printSheetShellHTML(sh.pg, sh.cont, !!opts.full && si === 0);
+        holder.innerHTML = printSheetShellHTML(sh.pg, sh.cont, !!opts.full && si === 0, pages);
         var sheet = holder.firstChild;
         var lcol = sheet.querySelector('.pp-col-left');
         var rcol = sheet.querySelector('.pp-col-right');
@@ -805,6 +808,72 @@
     root.innerHTML = h;
   }
 
+  /* ── 지정 쪽수 프린트: 시작~끝 드롭다운 + 쪽 번호 칩 ── */
+  function printSelectedPages() {
+    if (!state.data) return [];
+    return state.data.pages.filter(function (p) { return !!state.printSelected[p.page]; });
+  }
+  function pageListIndex(pageNo) {
+    var ps = state.data.pages;
+    for (var i = 0; i < ps.length; i++) if (ps[i].page === pageNo) return i;
+    return -1;
+  }
+  function buildPrintPicker() {
+    if (!state.data) return;
+    var ps = state.data.pages;
+    var start = $('#pmStart'), end = $('#pmEnd'), chips = $('#pmChips');
+    if (!start || !end || !chips) return;
+    var opts = ps.map(function (p) { return '<option value="' + p.page + '">' + p.page + '쪽</option>'; }).join('');
+    start.innerHTML = opts;
+    end.innerHTML = opts;
+    chips.innerHTML = ps.map(function (p) {
+      return '<button type="button" class="pm-chip" data-page="' + p.page + '" aria-pressed="false" aria-label="' + p.page + '쪽">' + p.page + '</button>';
+    }).join('');
+  }
+  function updatePrintPickerUI() {
+    if (!state.data) return;
+    var sel = printSelectedPages();
+    $$('#pmChips .pm-chip').forEach(function (b) {
+      var on = !!state.printSelected[Number(b.dataset.page)];
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var start = $('#pmStart'), end = $('#pmEnd');
+    if (sel.length) {
+      var first = String(sel[0].page), last = String(sel[sel.length - 1].page);
+      if (start && start.value !== first) start.value = first;
+      if (end && end.value !== last) end.value = last;
+    }
+    var n = countProblems(sel);
+    var countEl = $('#pmSelCount');
+    if (countEl) countEl.textContent = sel.length ? sel.length + '쪽 · ' + n + '문제 선택됨' : '쪽을 선택하지 않았어요';
+    var pagesEl = $('#pmSelPages');
+    if (pagesEl) pagesEl.textContent = sel.length ? rangeTextOf(sel) + '쪽' : '';
+    var disabled = !sel.length;
+    ['#pmSelPrint', '#pmSelAnswers'].forEach(function (id) { var b = $(id); if (b) b.disabled = disabled; });
+  }
+  function selectPrintRange(fromStart) {
+    if (!state.data) return;
+    var ps = state.data.pages;
+    var si = pageListIndex(parseInt($('#pmStart').value, 10));
+    var ei = pageListIndex(parseInt($('#pmEnd').value, 10));
+    if (si < 0) si = 0;
+    if (ei < 0) ei = ps.length - 1;
+    if (si > ei) {
+      if (fromStart) ei = si; else si = ei;
+      $('#pmStart').value = String(ps[si].page);
+      $('#pmEnd').value = String(ps[ei].page);
+    }
+    state.printSelected = {};
+    for (var i = si; i <= ei; i++) state.printSelected[ps[i].page] = true;
+    updatePrintPickerUI();
+  }
+  function togglePrintChip(pageNo) {
+    if (state.printSelected[pageNo]) delete state.printSelected[pageNo];
+    else state.printSelected[pageNo] = true;
+    updatePrintPickerUI();
+  }
+
   function updatePrintMenuText() {
     if (!state.data) return;
     var total = countProblems(state.data.pages);
@@ -817,27 +886,44 @@
     var cur = state.data.pages[state.idx];
     var cnt = (cur.problems || []).length;
     $('#pmCurrentDesc').textContent = cur.page + '쪽 · ' + (problemNoRange(cur) || '문제 없음') + ' · ' + cnt + '문제 · 답 제외 · A4 1장';
+    if (state.printAnchorIdx !== state.idx || !printSelectedPages().length) {
+      // 처음 열었거나 다른 쪽으로 넘어온 뒤, 또는 모두 해제한 상태면 지금 보는 쪽부터 고른다.
+      // 같은 쪽에서 다시 열면 방금 고른 지정 쪽수 선택을 그대로 둔다(문제지 → 정답·풀이 연속 출력).
+      state.printSelected = {};
+      state.printSelected[cur.page] = true;
+    }
+    state.printAnchorIdx = state.idx;
+    updatePrintPickerUI();
     $('#printMenu').hidden = false;
     var first = $('#pmCurrent');
     if (first && first.focus) first.focus();
   }
   function closePrintMenu() { $('#printMenu').hidden = true; }
 
-  function preparePrint(kind) {
+  function preparePrint(kind, selPages) {
     if (!state.data) return;
     var root = $('#printRoot');
-    var pages = kind === 'current' ? [state.data.pages[state.idx]] : state.data.pages;
-    if (kind === 'answers') buildAnswerKey(root, pages);
-    else buildWorksheet(root, pages, { full: kind === 'all' });
+    var pages;
+    if (kind === 'current') pages = [state.data.pages[state.idx]];
+    else if (kind === 'selected' || kind === 'selected-answers') pages = (selPages && selPages.length) ? selPages : printSelectedPages();
+    else pages = state.data.pages;
+    if (!pages.length) return;
+    if (kind === 'answers' || kind === 'selected-answers') buildAnswerKey(root, pages);
+    else buildWorksheet(root, pages, { full: kind === 'all' || pages.length > 1 });
     state.printKind = kind;
     printPrepared = true;
   }
-  function printNow(kind) {
+  function printNow(kind, selPages) {
     closePrintMenu();
     if (!$('#drawer').hidden) closeDrawer();
-    preparePrint(kind);
+    preparePrint(kind, selPages);
     try { window.print(); }
     catch (e) { printPrepared = false; toast('이 브라우저에서는 인쇄 창을 열지 못했어요'); }
+  }
+  function printSelectedNow(kind) {
+    var pages = printSelectedPages();
+    if (!pages.length) { toast('인쇄할 쪽을 먼저 선택해 주세요'); return; }
+    printNow(kind, pages);
   }
 
   function initSheet(sheet, pg) {
@@ -1226,7 +1312,13 @@
       if (e.target.closest('#pmCurrent')) { printNow('current'); return; }
       if (e.target.closest('#pmAll')) { printNow('all'); return; }
       if (e.target.closest('#pmAnswers')) { printNow('answers'); return; }
+      var chip = e.target.closest('.pm-chip');
+      if (chip) { togglePrintChip(Number(chip.dataset.page)); return; }
+      if (e.target.closest('#pmSelPrint')) { printSelectedNow('selected'); return; }
+      if (e.target.closest('#pmSelAnswers')) { printSelectedNow('selected-answers'); return; }
     });
+    $('#pmStart').addEventListener('change', function () { selectPrintRange(true); });
+    $('#pmEnd').addEventListener('change', function () { selectPrintRange(false); });
     // 주소창·브라우저 메뉴에서 바로 인쇄(Ctrl+P)해도 지금 보는 쪽 문제지가 나오게
     window.addEventListener('beforeprint', function () {
       if (printPrepared || !state.data) return;
@@ -1377,6 +1469,7 @@
         state.data = data;
         buildChips();
         buildGrid();
+        buildPrintPicker();
         updatePrintMenuText();
         bindUI();
 

@@ -277,7 +277,7 @@
     }
     if (itemAnswers.length) {
       html += '<ul>' + itemAnswers.map(function (i) {
-        return '<li><b>' + esc(i.label || '') + '</b> ' + esc(i.answer) + '</li>';
+        return '<li><b>' + rich(i.label || '') + '</b> ' + esc(i.answer) + '</li>';
       }).join('') + '</ul>';
     }
     if (pr.explain) html += '<p class="explain">' + esc(pr.explain) + '</p>';
@@ -285,36 +285,310 @@
     return html;
   }
 
+  /* ───────────── 텍스트 보기: 기호·그림 렌더 ───────────── */
+  // ㉠~㉭, ㉮~㉻, ⓐ~ⓕ 는 폰트마다 모양이 달라지므로 동그라미 배지로 직접 그린다
+  var CIRCLE_HANGUL = {
+    '㉠': 'ㄱ', '㉡': 'ㄴ', '㉢': 'ㄷ', '㉣': 'ㄹ', '㉤': 'ㅁ', '㉥': 'ㅂ', '㉦': 'ㅅ', '㉧': 'ㅇ', '㉨': 'ㅈ', '㉩': 'ㅊ', '㉪': 'ㅋ', '㉫': 'ㅌ', '㉬': 'ㅍ', '㉭': 'ㅎ',
+    '㉮': '가', '㉯': '나', '㉰': '다', '㉱': '라', '㉲': '마', '㉳': '바', '㉴': '사', '㉵': '아', '㉶': '자', '㉷': '차', '㉸': '카', '㉹': '타', '㉺': '파', '㉻': '하'
+  };
+  var CIRCLE_LATIN = { 'ⓐ': 'a', 'ⓑ': 'b', 'ⓒ': 'c', 'ⓓ': 'd', 'ⓔ': 'e', 'ⓕ': 'f' };
+
+  function circleBadge(ch, cls) {
+    return '<span class="ci' + (cls ? ' ' + cls : '') + '">' + esc(ch) + '</span>';
+  }
+  // 문제 본문용: [보기] 배지, ★Jump★ 배지, 빈 네모(□)·빈 동그라미(○), 동그라미 기호, 카드 [[0]]
+  function rich(s) {
+    var t = esc(s == null ? '' : s);
+    t = t.replace(/\n/g, '<br>');
+    t = t.replace(/\[보기\]/g, '<span class="t-boki">보기</span>');
+    t = t.replace(/★Jump★/g, '<span class="t-jump">★Jump★</span>');
+    t = t.replace(/\[\[([0-9])\]\]/g, '<span class="card inl">$1</span>');
+    t = t.replace(/□/g, '<span class="sym sq" aria-label="빈 네모"></span>');
+    t = t.replace(/○/g, '<span class="sym cir" aria-label="빈 동그라미"></span>');
+    t = t.replace(/[㉠-㉭]/g, function (ch) { return circleBadge(CIRCLE_HANGUL[ch]); });
+    t = t.replace(/[㉮-㉻]/g, function (ch) { return circleBadge(CIRCLE_HANGUL[ch]); });
+    t = t.replace(/[ⓐ-ⓕ]/g, function (ch) { return circleBadge(CIRCLE_LATIN[ch], 'lat'); });
+    return t;
+  }
+
+  function bokiBoxHTML(title, inner) {
+    var t = title ? String(title).replace(/^\[|\]$/g, '') : '';
+    return '<div class="boki-box' + (t ? ' has-tab' : '') + '">' +
+      (t ? '<span class="boki-tab">' + esc(t) + '</span>' : '') + inner + '</div>';
+  }
+
+  /* ── 인라인 SVG 도우미 ── */
+  function r1(n) { return Math.round(n * 10) / 10; }
+  function svgWrap(W, H, inner, alt) {
+    return '<svg class="vis-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(alt || '그림') + '" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
+  }
+  function svgText(x, y, str, size, opt) {
+    opt = opt || {};
+    return '<text x="' + r1(x) + '" y="' + r1(y) + '" text-anchor="' + (opt.anchor || 'middle') + '" font-size="' + size + '" font-weight="' + (opt.weight || 600) + '" fill="#1f2937"' +
+      (opt.halo ? ' stroke="#ffffff" stroke-width="5" paint-order="stroke"' : '') + '>' + esc(str) + '</text>';
+  }
+  function svgCircleChar(cx, cy, r, ch) {
+    var base = CIRCLE_HANGUL[ch] || CIRCLE_LATIN[ch] || ch;
+    var fs = Math.round(r * 1.12);
+    return '<circle cx="' + r1(cx) + '" cy="' + r1(cy) + '" r="' + r + '" fill="#ffffff" stroke="#1f2937" stroke-width="1.9"/>' +
+      '<text x="' + r1(cx) + '" y="' + r1(cy + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="700" fill="#1f2937">' + esc(base) + '</text>';
+  }
+  function charW(ch, size) {
+    if (ch === ' ') return size * 0.32;
+    if (ch >= '0' && ch <= '9') return size * 0.56;
+    if (ch === '(' || ch === ')') return size * 0.36;
+    if (ch === '+' || ch === '−' || ch === '-' || ch === '×' || ch === '÷' || ch === '=' || ch === '<' || ch === '>') return size * 0.86;
+    if (ch === '{' || ch === '}' || ch === '〈' || ch === '〉') return size * 0.46;
+    return size * 0.62;
+  }
+  function strW(str, size) {
+    var w = 0;
+    for (var i = 0; i < str.length; i++) w += charW(str.charAt(i), size);
+    return w;
+  }
+  // 수식 한 줄(‘= ㉠×㉣−㉡×㉢’ 같은)을 yMid 기준 세로 가운데로 그린다
+  function svgMathRun(str, x, yMid, size, rr) {
+    var out = '', cx = x, i = 0;
+    while (i < str.length) {
+      var ch = str.charAt(i);
+      if (CIRCLE_HANGUL[ch] || CIRCLE_LATIN[ch]) {
+        var base = CIRCLE_HANGUL[ch] || CIRCLE_LATIN[ch];
+        out += '<circle cx="' + r1(cx + rr) + '" cy="' + r1(yMid) + '" r="' + rr + '" fill="#ffffff" stroke="#1f2937" stroke-width="1.9"/>' +
+          '<text x="' + r1(cx + rr) + '" y="' + r1(yMid + rr * 0.4) + '" text-anchor="middle" font-size="' + Math.round(rr * 1.12) + '" font-weight="700" fill="#1f2937">' + esc(base) + '</text>';
+        cx += rr * 2 + size * 0.12;
+        i++;
+      } else if (ch === ' ') {
+        cx += size * 0.32;
+        i++;
+      } else if ((ch >= '0' && ch <= '9') || ch === '=') {
+        var j = i;
+        while (j < str.length && ((str.charAt(j) >= '0' && str.charAt(j) <= '9') || str.charAt(j) === '=')) j++;
+        var run = str.slice(i, j);
+        var w = strW(run, size);
+        out += svgText(cx + w / 2, yMid + size * 0.36, run, size, { weight: 600 });
+        cx += w + size * 0.14;
+        i = j;
+      } else {
+        var cw = charW(ch, size);
+        out += svgText(cx + cw / 2, yMid + size * 0.36, ch, size, { weight: 600 });
+        cx += cw;
+        i++;
+      }
+    }
+    return { svg: out, end: cx };
+  }
+
+  /* ── 그림 종류별 SVG ── */
+  // 정사각형을 이어 만든 직사각형 그림 (p120 73번 [보기])
+  function svgSquarePattern(v) {
+    var sq = 38, gap = 84;
+    var figs = v.figures || [];
+    var W = 80, i;
+    for (i = 0; i < figs.length; i++) W += figs[i].cols * sq + (i < figs.length - 1 ? gap : 0);
+    var H = 112, out = [], x = 40;
+    for (i = 0; i < figs.length; i++) {
+      var f = figs[i], w = f.cols * sq, h = f.rows * sq, y = Math.round((H - h) / 2);
+      out.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#dfe3e8" stroke="#2b3440" stroke-width="3"/>');
+      for (var c = 1; c < f.cols; c++) out.push('<line x1="' + (x + c * sq) + '" y1="' + y + '" x2="' + (x + c * sq) + '" y2="' + (y + h) + '" stroke="#2b3440" stroke-width="2.4"/>');
+      for (var rw = 1; rw < f.rows; rw++) out.push('<line x1="' + x + '" y1="' + (y + rw * sq) + '" x2="' + (x + w) + '" y2="' + (y + rw * sq) + '" stroke="#2b3440" stroke-width="2.4"/>');
+      x += w + gap;
+    }
+    return svgWrap(W, H, out.join(''), v.alt);
+  }
+  // 색 테이프를 일정하게 겹쳐 붙인 그림 (p105 56번)
+  function svgTapeOverlap(v) {
+    var tape = Number(v.tape) || 50, ov = Number(v.overlap) || 2, n = Number(v.count) || 3;
+    var s = Number(v.scale) || 4.2;
+    var total = tape * n - ov * (n - 1);
+    var x0 = 24, barY = 58, barH = 32;
+    var W = Math.ceil(x0 * 2 + total * s);
+    var H = 132;
+    function X(cm2) { return x0 + cm2 * s; }
+    var out = [];
+    out.push('<rect x="' + r1(X(0)) + '" y="' + barY + '" width="' + r1(total * s) + '" height="' + barH + '" fill="#ffffff" stroke="#2b3440" stroke-width="2.2"/>');
+    for (var i = 1; i < n; i++) {
+      var a = i * (tape - ov), b = a + ov;
+      out.push('<rect x="' + r1(X(a)) + '" y="' + barY + '" width="' + r1((b - a) * s) + '" height="' + barH + '" fill="#ccd3db" stroke="#2b3440" stroke-width="1.6"/>');
+    }
+    var bx = X(0), ex = X(tape), mx = (bx + ex) / 2;
+    out.push('<path d="M ' + r1(bx) + ' ' + (barY - 2) + ' Q ' + r1(mx) + ' ' + (barY - 40) + ' ' + r1(ex) + ' ' + (barY - 2) + '" fill="none" stroke="#2b3440" stroke-width="1.8"/>');
+    out.push(svgText(mx, barY - 22, (v.labels && v.labels.tape) || '50cm', 22, { halo: true }));
+    var oa = X(tape - ov), ob = X(tape), om = (oa + ob) / 2;
+    out.push('<path d="M ' + r1(oa) + ' ' + (barY + barH + 2) + ' v7 H ' + r1(ob) + ' v-7" fill="none" stroke="#2b3440" stroke-width="1.6"/>');
+    out.push(svgText(om, barY + barH + 32, (v.labels && v.labels.overlap) || '2cm', 22, { halo: true }));
+    return svgWrap(W, H, out.join(''), v.alt);
+  }
+  // 두 종류 색 테이프를 번갈아 이어 붙인 그림 (p105 57번)
+  function svgTapeAlternate(v) {
+    var s = Number(v.scale) || 26;
+    var blocks = v.blocks || [5, 2, 5, 2, 5];
+    var h = (Number(v.height) || 3) * s;
+    var x0 = 88, y0 = 30;
+    var widths = blocks.map(function (b) { return b * s; });
+    var totalW = 0;
+    widths.forEach(function (w) { totalW += w; });
+    var more = v.more !== false;
+    var W = Math.ceil(x0 + totalW + (more ? 46 : 0) + 16);
+    var H = Math.ceil(y0 + h + 52);
+    var out = [], x = x0;
+    widths.forEach(function (w) {
+      out.push('<rect x="' + r1(x) + '" y="' + y0 + '" width="' + r1(w) + '" height="' + h + '" fill="#d6dae0" stroke="#374151" stroke-width="1.8"/>');
+      x += w;
+    });
+    if (more) out.push(svgText(x + 16, y0 + h / 2 + 10, '…', 30, { weight: 700 }));
+    var ym = y0 + h / 2;
+    out.push('<path d="M ' + x0 + ' ' + y0 + ' C ' + (x0 - 22) + ' ' + (y0 + 10) + ' ' + (x0 - 22) + ' ' + (y0 + h - 10) + ' ' + x0 + ' ' + (y0 + h) + '" fill="none" stroke="#2b3440" stroke-width="1.8"/>');
+    out.push(svgText(x0 - 30, ym + 8, (v.labels && v.labels.height) || '3cm', 22, { anchor: 'end' }));
+    var by = y0 + h + 4;
+    if (widths.length) {
+      out.push('<path d="M ' + x0 + ' ' + by + ' v6 H ' + r1(x0 + widths[0]) + ' v-6" fill="none" stroke="#2b3440" stroke-width="1.6"/>');
+      out.push(svgText(x0 + widths[0] / 2, by + 30, (v.labels && v.labels.wide) || '5cm', 22));
+    }
+    if (widths.length > 1) {
+      out.push('<path d="M ' + r1(x0 + widths[0]) + ' ' + by + ' v6 H ' + r1(x0 + widths[0] + widths[1]) + ' v-6" fill="none" stroke="#2b3440" stroke-width="1.6"/>');
+      out.push(svgText(x0 + widths[0] + widths[1] / 2, by + 30, (v.labels && v.labels.narrow) || '2cm', 22));
+    }
+    return svgWrap(W, H, out.join(''), v.alt);
+  }
+  // |11 ★ / 4 11| 같은 2×2 세로줄 행렬 기호 (p102 34번)
+  function svgMatrixNotation(v) {
+    var size = 26, W = 600, H = 146;
+    var colW = 66, rowH = 28, barH = 62, rr = 13;
+    function matrix(x0, yc, cells) {
+      var c1 = x0 + colW * 0.5, c2 = x0 + colW * 1.5, right = x0 + colW * 2;
+      var s = '<line x1="' + x0 + '" y1="' + (yc - barH / 2) + '" x2="' + x0 + '" y2="' + (yc + barH / 2) + '" stroke="#1f2937" stroke-width="2.6" stroke-linecap="round"/>' +
+              '<line x1="' + right + '" y1="' + (yc - barH / 2) + '" x2="' + right + '" y2="' + (yc + barH / 2) + '" stroke="#1f2937" stroke-width="2.6" stroke-linecap="round"/>';
+      var pos = [[c1, yc - rowH / 2], [c2, yc - rowH / 2], [c1, yc + rowH / 2], [c2, yc + rowH / 2]];
+      for (var k = 0; k < 4; k++) {
+        var ch = String(cells[k] == null ? '' : cells[k]);
+        if (CIRCLE_HANGUL[ch] || CIRCLE_LATIN[ch]) s += svgCircleChar(pos[k][0], pos[k][1], rr, ch);
+        else s += svgText(pos[k][0], pos[k][1] + size * 0.36, ch, size, { weight: 600 });
+      }
+      return s;
+    }
+    function line(yc, spec) {
+      var x0 = 46;
+      var s = matrix(x0, yc, spec.cells || []);
+      s += svgMathRun(String(spec.rhs || ''), x0 + colW * 2 + 26, yc, size, rr).svg;
+      return s;
+    }
+    var out = [line(36, v.example || {}), line(110, v.rule || {})];
+    return svgWrap(W, H, out.join(''), v.alt);
+  }
+  // 식 아래 계산 순서 화살표 + 빈 네모/기호 (p099 8·9번)
+  function svgStepArrows(v) {
+    var size = 30;
+    var tokens = v.tokens || [];
+    var widths = tokens.map(function (tk) { return strW(String(tk.t), size); });
+    var total = 0;
+    widths.forEach(function (w) { total += w; });
+    var W = Math.max(520, Math.ceil(total + 80));
+    var x = Math.round((W - total) / 2);
+    var baseY = 44, isBox = v.shape === 'box';
+    var H = isBox ? 154 : 146;
+    var out = [], arrows = [];
+    tokens.forEach(function (tk, i) {
+      var w = widths[i], cx = x + w / 2;
+      if (tk.arrow) arrows.push({ cx: cx, label: tk.arrow === true ? '' : tk.arrow });
+      out.push(svgText(cx, baseY, String(tk.t), size, { weight: 500 }));
+      x += w;
+    });
+    arrows.forEach(function (a) {
+      out.push('<line x1="' + r1(a.cx) + '" y1="' + (baseY + 56) + '" x2="' + r1(a.cx) + '" y2="' + (baseY + 18) + '" stroke="#1f2937" stroke-width="1.8"/>');
+      out.push('<path d="M ' + r1(a.cx) + ' ' + (baseY + 10) + ' l -5.5 12 h 11 z" fill="#1f2937"/>');
+      if (isBox) out.push('<rect x="' + r1(a.cx - 21) + '" y="' + (baseY + 56) + '" width="42" height="42" rx="2" fill="#ffffff" stroke="#2b3440" stroke-width="2"/>');
+      else out.push(svgCircleChar(a.cx, baseY + 74, 17, a.label));
+    });
+    return svgWrap(W, H, out.join(''), v.alt);
+  }
+  // 왼쪽 식 카드와 오른쪽 수 카드 선 잇기 배치 (p100 12번) — 정답 선은 그리지 않는다
+  function svgMatchCards(v) {
+    var left = v.left || [], right = v.right || [];
+    var size = 24, rowH = 46, gapY = 18, padY = 12, W = 560;
+    var rows = Math.max(left.length, right.length);
+    var H = padY * 2 + rows * rowH + (rows - 1) * gapY;
+    var maxw = 0;
+    left.forEach(function (s) { maxw = Math.max(maxw, strW(String(s), size)); });
+    var lw = Math.ceil(maxw + 30), rw = 96;
+    var lx = 12, rx = W - 12 - rw;
+    var out = [];
+    for (var i = 0; i < rows; i++) {
+      var y = padY + i * (rowH + gapY);
+      if (left[i] != null) {
+        out.push('<rect x="' + lx + '" y="' + y + '" width="' + lw + '" height="' + rowH + '" rx="14" fill="#ffffff" stroke="#4b5563" stroke-width="2"/>');
+        out.push(svgText(lx + lw / 2, y + rowH / 2 + 8.5, String(left[i]), size, { weight: 500 }));
+      }
+      if (right[i] != null) {
+        out.push('<rect x="' + rx + '" y="' + y + '" width="' + rw + '" height="' + rowH + '" rx="14" fill="#ffffff" stroke="#4b5563" stroke-width="2"/>');
+        out.push(svgText(rx + rw / 2, y + rowH / 2 + 8.5, String(right[i]), size, { weight: 600 }));
+      }
+    }
+    return svgWrap(W, H, out.join(''), v.alt);
+  }
+
+  function visualHTML(pr) {
+    var v = pr.visual;
+    var fallback = pr.diagram ? '<p class="p-diagram"><b>그림</b> ' + esc(pr.diagram) + '</p>' : '';
+    if (!v) return fallback;
+    var svg = '';
+    switch (v.type) {
+      case 'square-pattern': svg = svgSquarePattern(v); break;
+      case 'tape-overlap': svg = svgTapeOverlap(v); break;
+      case 'tape-alternate': svg = svgTapeAlternate(v); break;
+      case 'matrix-notation': svg = svgMatrixNotation(v); break;
+      case 'step-arrows': svg = svgStepArrows(v); break;
+      case 'match-cards': svg = svgMatchCards(v); break;
+      default: svg = ''; break;
+    }
+    if (!svg) return fallback;
+    var fig = '<figure class="vis">' + svg + '</figure>';
+    if (v.title) return bokiBoxHTML(v.title, fig);
+    return fig;
+  }
+
   function problemHTML(pr, seq) {
     var out = '<section class="problem" data-no="' + esc(pr.no) + '">';
     out += '<div class="p-head"><span class="p-no">' + esc(pr.no) + '</span>';
     if (pr.badge) out += '<span class="p-badge">' + esc(pr.badge) + '</span>';
     out += '</div>';
-    if (pr.stem) out += '<p class="p-stem">' + esc(pr.stem) + '</p>';
+    if (pr.stem) out += '<p class="p-stem">' + rich(pr.stem) + '</p>';
     if (pr.boxLines && pr.boxLines.length) {
-      out += '<div class="p-box">' + pr.boxLines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>';
+      var bl = pr.boxLines.map(function (l) { return '<p>' + rich(l) + '</p>'; }).join('');
+      out += pr.boxTitle ? bokiBoxHTML(pr.boxTitle, '<div class="p-box-inner">' + bl + '</div>') : '<div class="p-box">' + bl + '</div>';
     }
-    if (pr.expr) out += '<div class="p-expr">' + esc(pr.expr) + '</div>';
+    out += visualHTML(pr);
+    if (pr.expr) {
+      out += '<div class="p-expr">' + String(pr.expr).split('\n').map(function (l) { return '<span class="line">' + rich(l) + '</span>'; }).join('') + '</div>';
+    }
     if (pr.lines && pr.lines.length) {
-      out += '<div class="p-expr two">' + pr.lines.map(function (l) { return '<span class="line">' + esc(l) + '</span>'; }).join('') + '</div>';
+      out += '<div class="p-expr two">' + pr.lines.map(function (l) { return '<span class="line">' + (pr.bullets ? '<i class="dot">•</i>' : '') + rich(l) + '</span>'; }).join('') + '</div>';
     }
+    if (pr.cards && pr.cards.length) {
+      out += '<div class="p-cards">' + pr.cards.map(function (c) { return '<span class="card">' + esc(c) + '</span>'; }).join('') + '</div>';
+    }
+    var skipLists = !!(pr.visual && pr.visual.type === 'match-cards');
     var choicesHtml = '';
-    if (pr.choices && pr.choices.length) {
+    if (!skipLists && pr.choices && pr.choices.length) {
       var sym = pr.choices.every(function (c) { return /^[ㄱ-ㅎ]\s/.test(c); });
-      choicesHtml = '<ol class="p-choices">' + pr.choices.map(function (c, i) {
-        return '<li>' + (sym ? '' : '<span class="num">' + (CIRCLED[i] || (i + 1) + '.') + '</span>') + '<span>' + esc(c) + '</span></li>';
+      choicesHtml = '<ol class="p-choices' + (pr.choicesCols === 2 ? ' cols2' : '') + '">' + pr.choices.map(function (c, i) {
+        if (sym) {
+          var m = /^([ㄱ-ㅎ])\s+(.*)$/.exec(c);
+          return '<li><span class="lab-inl">' + esc(m[1]) + '</span><span>' + rich(m[2]) + '</span></li>';
+        }
+        return '<li><span class="num">' + (CIRCLED[i] || (i + 1) + '.') + '</span><span>' + rich(c) + '</span></li>';
       }).join('') + '</ol>';
+      if (pr.choicesBox) choicesHtml = bokiBoxHTML('', choicesHtml);
     }
     var itemsHtml = '';
-    if (pr.items && pr.items.length) {
-      itemsHtml = '<ul class="p-items">' + pr.items.map(function (it) {
-        var lab = (it.label && it.label !== '왼쪽') ? '<span class="lab">' + esc(it.label) + '</span>' : '';
-        return '<li>' + lab + '<span>' + esc(it.text || '') + '</span></li>';
+    if (!skipLists && pr.items && pr.items.length) {
+      itemsHtml = '<ul class="p-items' + (pr.itemsLayout === 'row' ? ' row' : '') + '">' + pr.items.map(function (it) {
+        var lab = (it.label && it.label !== '왼쪽') ? '<span class="lab">' + rich(it.label) + '</span>' : '';
+        return '<li>' + lab + '<span>' + rich(it.text || '') + '</span></li>';
       }).join('') + '</ul>';
+      if (pr.itemsBox) itemsHtml = bokiBoxHTML('', itemsHtml);
     }
     // 이어 긋기 문제는 왼쪽 식을 먼저, 나머지는 보기를 먼저 보여 준다
     if (pr.kind === 'match') out += itemsHtml + choicesHtml; else out += choicesHtml + itemsHtml;
-    if (pr.diagram) out += '<p class="p-diagram"><b>그림</b> ' + esc(pr.diagram) + '</p>';
     out += '<div class="ans-row"><button type="button" class="ans-toggle" aria-expanded="false">정답 · 풀이 보기</button>' +
            '<div class="answer" hidden>' + answerBlockHTML(pr) + '</div></div>';
     out += '</section>';

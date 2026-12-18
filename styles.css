@@ -268,6 +268,52 @@ body.pen-on .sheet-wrap { position: relative; }
 .p-items { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; gap: 5px; }
 .p-items li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .p-items .lab { flex: none; min-width: 30px; font-weight: 800; color: var(--brand-dark); }
+.p-items.row { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.p-choices.cols2 { grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.lab-inl { flex: none; min-width: 22px; font-weight: 800; color: var(--brand-dark); }
+.p-box-inner p { margin: 3px 0; font-size: 17px; font-weight: 700; }
+.p-expr .line .dot { font-style: normal; color: var(--muted); margin-right: .5em; }
+
+/* 텍스트 보기의 기호·그림: 빈 네모·빈 동그라미, 동그라미 기호, 카드, [보기] 배지, 인라인 SVG */
+.sym { display: inline-block; flex: none; box-sizing: border-box; vertical-align: -0.14em; margin: 0 .1em; background: #fff; }
+.sym.sq { width: .95em; height: .95em; border: 1.8px solid currentColor; border-radius: 2px; }
+.sym.cir { width: 1.02em; height: 1.02em; border: 1.8px solid currentColor; border-radius: 50%; vertical-align: -0.18em; }
+.ci {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.42em; height: 1.42em; box-sizing: border-box;
+  border: 1.6px solid currentColor; border-radius: 50%; background: #fff;
+  font-size: .8em; font-weight: 800; line-height: 1; letter-spacing: 0;
+  vertical-align: -0.22em; margin: 0 .06em; padding: 0 0 .04em; white-space: nowrap;
+}
+.card {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.75em; height: 1.9em; padding: 0 .3em; box-sizing: border-box;
+  border: 2px solid #374151; border-radius: 5px; background: #fff;
+  font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; color: var(--ink);
+}
+.card.inl { min-width: 1.5em; height: 1.62em; padding: 0 .16em; font-size: .82em; border-width: 1.7px; vertical-align: -0.2em; margin: 0 .08em; }
+.p-cards { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; padding: 10px 12px; background: #f4f6fa; border-radius: 10px; font-size: 17px; }
+.t-boki {
+  display: inline-block; background: #2b3440; color: #fff; font-size: .8em; font-weight: 800;
+  padding: .08em .5em .14em; border-radius: 4px; vertical-align: .06em; letter-spacing: .04em; line-height: 1.25; white-space: nowrap;
+}
+.t-jump {
+  display: inline-block; font-size: .78em; font-weight: 800; color: var(--accent); background: var(--accent-soft);
+  padding: 1px 8px 2px; border-radius: 99px; vertical-align: .08em; white-space: nowrap;
+}
+.boki-box {
+  position: relative; margin: 17px 0 8px; padding: 12px 14px;
+  border: 1.6px solid #3b4554; border-radius: 12px; background: #fff;
+}
+.boki-box.has-tab { padding-top: 18px; }
+.boki-tab {
+  position: absolute; top: -12px; left: 14px; background: #2b3440; color: #fff;
+  font-size: 12.5px; font-weight: 800; padding: 2px 10px 3px; border-radius: 4px; line-height: 1.25; letter-spacing: .04em;
+}
+.boki-box .p-items, .boki-box .p-choices, .boki-box .p-box-inner { margin: 0; }
+figure.vis { margin: 8px 0 6px; }
+.vis-svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+figure.vis .vis-svg { max-width: 560px; }
 .p-diagram {
   margin: 7px 0 2px; padding: 7px 10px;
   border-left: 4px solid var(--brand);

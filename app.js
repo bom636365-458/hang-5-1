@@ -9,6 +9,7 @@
   var INK_FALLBACK_PREFIX = 'ilpum_5_1_ink_';
   var LAST_FALLBACK_KEY = 'ilpum_5_1_last';
   var HIDE_KEY = 'ilpum_5_1_ink_hidden';
+  var DOCK_KEY = 'ilpum_5_1_dock_collapsed';
   var WIDTHS = { 1: 2.6, 2: 4.0, 3: 6.0 };
   var CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
   var SPREAD_MIN = 900;
@@ -23,7 +24,9 @@
     color: '#1b2430',
     width: 2,
     inkHidden: false,
-    activePage: null
+    activePage: null,
+    dockCollapsed: false, // 하단 필기 도구를 접었는지
+    printKind: null      // null | 'current' | 'all' | 'answers' — 마지막으로 만든 인쇄 문제지
   };
 
   var inkStore = {};      // pageNo -> {strokes:[], history:[]}
@@ -54,8 +57,9 @@
     var i = pageIndex(pageNo);
     return i < 0 ? null : state.data.pages[i];
   }
-  function rangeText() {
-    var nums = state.data.pages.map(function (p) { return p.page; });
+  function rangeTextOf(pages) {
+    var nums = pages.map(function (p) { return p.page; });
+    if (!nums.length) return '';
     var out = [], start = nums[0], prev = nums[0];
     for (var i = 1; i <= nums.length; i++) {
       if (nums[i] === prev + 1) { prev = nums[i]; continue; }
@@ -64,6 +68,7 @@
     }
     return out.join(', ');
   }
+  function rangeText() { return rangeTextOf(state.data.pages); }
   function toast(msg) {
     var el = $('#toast');
     el.textContent = msg;
@@ -546,11 +551,18 @@
     return fig;
   }
 
-  function problemHTML(pr, seq) {
-    var out = '<section class="problem" data-no="' + esc(pr.no) + '">';
-    out += '<div class="p-head"><span class="p-no">' + esc(pr.no) + '</span>';
+  function problemHeadHTML(pr) {
+    var out = '<div class="p-head"><span class="p-no">' + esc(pr.no) + '</span>';
     if (pr.badge) out += '<span class="p-badge">' + esc(pr.badge) + '</span>';
     out += '</div>';
+    return out;
+  }
+
+  // 문제 본문(번호·지문·그림·보기·항목)만 만든다. 정답(.ans-row)은 넣지 않는다 — 인쇄 문제지와 공유한다.
+  // opts: autoChoices2(짧은 보기 6개↑이면 2단) · itemsCols2(항목 2단) · skipEmptyItems(본문 없는 항목 생략, 인쇄용)
+  function problemBodyHTML(pr, opts) {
+    opts = opts || {};
+    var out = '';
     if (pr.stem) out += '<p class="p-stem">' + rich(pr.stem) + '</p>';
     if (pr.boxLines && pr.boxLines.length) {
       var bl = pr.boxLines.map(function (l) { return '<p>' + rich(l) + '</p>'; }).join('');
@@ -570,7 +582,8 @@
     var choicesHtml = '';
     if (!skipLists && pr.choices && pr.choices.length) {
       var sym = pr.choices.every(function (c) { return /^[ㄱ-ㅎ]\s/.test(c); });
-      choicesHtml = '<ol class="p-choices' + (pr.choicesCols === 2 ? ' cols2' : '') + '">' + pr.choices.map(function (c, i) {
+      var choicesTwo = pr.choicesCols === 2 || (!!opts.autoChoices2 && pr.choices.length >= 6 && pr.choices.every(function (c) { return String(c).length <= 14; }));
+      choicesHtml = '<ol class="p-choices' + (choicesTwo ? ' cols2' : '') + '">' + pr.choices.map(function (c, i) {
         if (sym) {
           var m = /^([ㄱ-ㅎ])\s+(.*)$/.exec(c);
           return '<li><span class="lab-inl">' + esc(m[1]) + '</span><span>' + rich(m[2]) + '</span></li>';
@@ -581,18 +594,27 @@
     }
     var itemsHtml = '';
     if (!skipLists && pr.items && pr.items.length) {
-      itemsHtml = '<ul class="p-items' + (pr.itemsLayout === 'row' ? ' row' : '') + '">' + pr.items.map(function (it) {
-        var lab = (it.label && it.label !== '왼쪽') ? '<span class="lab">' + rich(it.label) + '</span>' : '';
-        return '<li>' + lab + '<span>' + rich(it.text || '') + '</span></li>';
-      }).join('') + '</ul>';
-      if (pr.itemsBox) itemsHtml = bokiBoxHTML('', itemsHtml);
+      var items = pr.items.filter(function (it) { return it && (!opts.skipEmptyItems || (it.text != null && String(it.text).length > 0)); });
+      var itemsTwo = (pr.itemsCols2 || opts.itemsCols2) && pr.itemsLayout !== 'row';
+      if (items.length) {
+        itemsHtml = '<ul class="p-items' + (pr.itemsLayout === 'row' ? ' row' : '') + (itemsTwo ? ' cols2' : '') + '">' + items.map(function (it) {
+          var lab = (it.label && it.label !== '왼쪽') ? '<span class="lab">' + rich(it.label) + '</span>' : '';
+          return '<li>' + lab + '<span>' + rich(it.text || '') + '</span></li>';
+        }).join('') + '</ul>';
+        if (pr.itemsBox) itemsHtml = bokiBoxHTML('', itemsHtml);
+      }
     }
     // 이어 긋기 문제는 왼쪽 식을 먼저, 나머지는 보기를 먼저 보여 준다
     if (pr.kind === 'match') out += itemsHtml + choicesHtml; else out += choicesHtml + itemsHtml;
-    out += '<div class="ans-row"><button type="button" class="ans-toggle" aria-expanded="false">정답 · 풀이 보기</button>' +
-           '<div class="answer" hidden>' + answerBlockHTML(pr) + '</div></div>';
-    out += '</section>';
     return out;
+  }
+
+  function problemHTML(pr, seq) {
+    return '<section class="problem" data-no="' + esc(pr.no) + '">' +
+      problemHeadHTML(pr) + problemBodyHTML(pr) +
+      '<div class="ans-row"><button type="button" class="ans-toggle" aria-expanded="false">정답 · 풀이 보기</button>' +
+      '<div class="answer" hidden>' + answerBlockHTML(pr) + '</div></div>' +
+      '</section>';
   }
 
   function buildTextSheet(pg) {
@@ -611,6 +633,211 @@
     }
     sheet.innerHTML = head + note + body;
     return sheet;
+  }
+
+  /* ───────────── 인쇄 / PDF 문제지 (A4 · 2단 · 답 제외) ─────────────
+     화면의 텍스트 보기는 그대로 두고, 인쇄 버튼을 누를 때만 #printRoot에
+     책 쪽별 A4 문제지 DOM을 새로 만든다. 지문·그림·보기만 옮기고 정답·풀이(.ans-row)는
+     아예 넣지 않는다. 문제 높이를 화면 밖에서 mm로 재어 좌우 두 단을 고르게 나누고,
+     한 장에 다 안 들어가는 쪽만 다음 장으로 넘긴다. */
+  var MM_PER_PX = 25.4 / 96;
+  var printPrepared = false;   // window.print() 직전에 문제지를 우리가 만든 상태인지
+
+  function problemNoRange(pg) {
+    var nos = (pg.problems || []).map(function (p) { return p.no; });
+    if (!nos.length) return '';
+    var nums = nos.map(Number).filter(function (n) { return !isNaN(n); });
+    if (nums.length !== nos.length) return '문제 ' + nos.length + '개';
+    return '문제 ' + Math.min.apply(null, nums) + '~' + Math.max.apply(null, nums);
+  }
+  function countProblems(pages) {
+    return pages.reduce(function (acc, p) { return acc + ((p.problems || []).length); }, 0);
+  }
+  function printProblemEl(pr) {
+    var el = document.createElement('div');
+    el.className = 'pp-problem';
+    el.dataset.no = String(pr.no);
+    el.dataset.kind = pr.kind || 'short';
+    el.innerHTML = problemHeadHTML(pr) +
+      problemBodyHTML(pr, { autoChoices2: true, skipEmptyItems: true }) +
+      '<div class="pp-work" aria-hidden="true"></div>';
+    return el;
+  }
+  function printSheetShellHTML(pg, cont, withDocHead) {
+    var docHead = withDocHead
+      ? '<div class="pp-doc-head"><strong>초 5-1 일품 · 다시 풀기 문제지</strong><span>' + esc(rangeTextOf(state.data.pages)) + '쪽 · ' +
+        state.data.pages.length + '쪽 · ' + countProblems(state.data.pages) + '문제</span><span class="pp-doc-note">답·풀이 없음</span></div>'
+      : '';
+    return '<section class="pp-sheet" data-page="' + pg.page + '">' +
+      '<header class="pp-head">' + docHead +
+        '<div class="pp-unit"><span class="u-side"></span><span class="u-title">' + esc(pg.unit || '') + '</span><span class="u-side"></span></div>' +
+        '<div class="pp-meta"><span class="pp-page">' + pg.page + '쪽</span>' +
+          '<span class="pp-sec">' + esc((pg.sections || []).join(' · ')) + '</span>' +
+          (cont ? '<span class="pp-cont">이어서</span>' : '') +
+          '<span class="pp-range">' + esc(problemNoRange(pg)) + '</span></div>' +
+      '</header>' +
+      '<div class="pp-body"><div class="pp-cols"><div class="pp-col pp-col-left"></div><div class="pp-col pp-col-right"></div></div></div>' +
+      '<footer class="pp-foot"><span>초 5-1 일품 · 다시 풀기 문제지</span><b>' + pg.page + '쪽</b>' +
+        '<span class="pp-ident">이름 <i>______________</i>　　　날짜 <i>____월 ____일</i></span></footer>' +
+      '</section>';
+  }
+  // 왼쪽 단 → 오른쪽 단 순서(문제 번호 순서)를 지키면서, 두 단 높이가 고르도록 나누고
+  // 한 장(avail mm)에 다 안 들어가면 다음 장으로 넘긴다
+  function packPrintGroups(probs, hs, avail) {
+    var groups = [], i = 0, n = probs.length;
+    if (!n) return [{ left: [], right: [] }];
+    while (i < n) {
+      var best = null;
+      for (var j = i; j < n; j++) {
+        var total = 0, t;
+        for (t = i; t <= j; t++) total += hs[t];
+        if (j === i) {
+          if (!best) best = { j: i, k: i + 1 };
+          continue;
+        }
+        var bestK = -1, bestMax = Infinity, lsum = 0;
+        for (var k = i + 1; k <= j; k++) {
+          lsum += hs[k - 1];
+          var rsum = total - lsum;
+          if (lsum <= avail && rsum <= avail && Math.max(lsum, rsum) < bestMax) { bestMax = Math.max(lsum, rsum); bestK = k; }
+        }
+        if (bestK >= 0) best = { j: j, k: bestK };
+        else break;
+      }
+      if (!best) best = { j: i, k: i + 1 };
+      groups.push({ left: probs.slice(i, best.k), right: probs.slice(best.k, best.j + 1) });
+      i = best.j + 1;
+    }
+    return groups;
+  }
+  function buildWorksheet(root, pages, opts) {
+    opts = opts || {};
+    root.className = 'print-root is-worksheet' + (opts.full ? ' is-full' : '');
+    root.innerHTML = '';
+    document.body.classList.add('print-measure');
+    try {
+      var meas = document.createElement('div');
+      meas.className = 'pp-measure';
+      root.appendChild(meas);
+
+      // 머리글·바닥글을 뺀 본문 높이를 실제 레이아웃에서 잰다.
+      // 첫 장에는 문서 머리글이 붙어서 본문이 조금 낮으므로 두 가지를 따로 잰다.
+      function bodyAvailMm(withDocHead) {
+        var probe = document.createElement('div');
+        probe.innerHTML = printSheetShellHTML(pages[0], false, withDocHead);
+        var probeSheet = probe.firstChild;
+        root.appendChild(probeSheet);
+        var bodyEl = probeSheet.querySelector('.pp-body');
+        var bodyPad = parseFloat(getComputedStyle(bodyEl).paddingTop) || 0;
+        var mm = (bodyEl.getBoundingClientRect().height - bodyPad) * MM_PER_PX - 1.2;
+        root.removeChild(probeSheet);
+        return mm;
+      }
+      var availDoc = bodyAvailMm(true);
+      var availOther = bodyAvailMm(false);
+
+      var sheets = [];
+      pages.forEach(function (pg) {
+        var probs = (pg.problems || []).map(printProblemEl);
+        var heights = probs.map(function (el) {
+          meas.appendChild(el);
+          var cs = getComputedStyle(el);
+          var h = el.getBoundingClientRect().height + (parseFloat(cs.marginBottom) || 0);
+          meas.removeChild(el);
+          return h * MM_PER_PX;
+        });
+        var groups = packPrintGroups(probs, heights, availOther);
+        if (!!opts.full && sheets.length === 0 && groups.length && groups[0].left.length && groups[0].right.length) {
+          // 문서 머리글이 붙는 첫 장은 본문이 조금 낮다 — 그 높이에 빠지는 문제가 없을 때만 그대로 두고, 아니면 다시 나눈다
+          var first = groups[0];
+          var sumOf = function (arr) {
+            return arr.reduce(function (acc, el) { return acc + heights[probs.indexOf(el)] + 3.2; }, -3.2);
+          };
+          if (sumOf(first.left) > availDoc || sumOf(first.right) > availDoc) groups = packPrintGroups(probs, heights, availDoc);
+        }
+        groups.forEach(function (g, gi) {
+          sheets.push({ pg: pg, left: g.left, right: g.right, cont: gi > 0 });
+        });
+      });
+
+      var frag = document.createDocumentFragment();
+      sheets.forEach(function (sh, si) {
+        var holder = document.createElement('div');
+        holder.innerHTML = printSheetShellHTML(sh.pg, sh.cont, !!opts.full && si === 0);
+        var sheet = holder.firstChild;
+        var lcol = sheet.querySelector('.pp-col-left');
+        var rcol = sheet.querySelector('.pp-col-right');
+        sh.left.forEach(function (el) { lcol.appendChild(el); });
+        sh.right.forEach(function (el) { rcol.appendChild(el); });
+        frag.appendChild(sheet);
+      });
+      root.removeChild(meas);
+      root.appendChild(frag);
+    } finally {
+      document.body.classList.remove('print-measure');
+    }
+  }
+
+  function answerPrintHTML(pr) {
+    var itemAnswers = (pr.items || []).filter(function (i) { return i && i.answer; });
+    var out = '<div class="ans-item" data-no="' + esc(pr.no) + '"><span class="ans-no">' + esc(pr.no) + '</span><div class="ans-body">';
+    if (pr.answer) out += '<p class="ans-main">' + esc(pr.answer) + '</p>';
+    if (itemAnswers.length) out += '<ul>' + itemAnswers.map(function (i) {
+      return '<li><b>' + rich(i.label || '') + '</b> ' + esc(i.answer) + '</li>';
+    }).join('') + '</ul>';
+    if (pr.explain) out += '<p class="explain">' + esc(pr.explain) + '</p>';
+    if (!pr.answer && !itemAnswers.length && !pr.explain) out += '<p class="ans-main">풀이 참고</p>';
+    out += '</div></div>';
+    return out;
+  }
+  function buildAnswerKey(root, pages) {
+    root.className = 'print-root is-answers';
+    var h = '<div class="ans-doc-head"><strong>초 5-1 일품 · 정답과 풀이</strong><span>' + esc(rangeTextOf(pages)) + '쪽 · ' +
+      pages.length + '쪽 · ' + countProblems(pages) + '문제</span><span class="ans-note">채점용 — 문제지와 따로 인쇄하세요</span></div>';
+    h += '<div class="ans-flow">';
+    pages.forEach(function (pg) {
+      h += '<div class="ans-page-block" data-page="' + pg.page + '">' +
+        '<div class="ans-page-head"><b>' + pg.page + '쪽</b><span>' + esc((pg.sections || []).join(' · ')) + '</span><em>' + esc(problemNoRange(pg)) + '</em></div>';
+      (pg.problems || []).forEach(function (pr) { h += answerPrintHTML(pr); });
+      h += '</div>';
+    });
+    h += '</div>';
+    root.innerHTML = h;
+  }
+
+  function updatePrintMenuText() {
+    if (!state.data) return;
+    var total = countProblems(state.data.pages);
+    var allCount = $('#pmAllCount'), allDesc = $('#pmAllDesc');
+    if (allCount) allCount.textContent = '(' + state.data.pages.length + '쪽 · ' + total + '문제)';
+    if (allDesc) allDesc.textContent = rangeText() + '쪽 전체 · 답 제외 · A4 2단 문제집';
+  }
+  function openPrintMenu() {
+    if (!state.data) return;
+    var cur = state.data.pages[state.idx];
+    var cnt = (cur.problems || []).length;
+    $('#pmCurrentDesc').textContent = cur.page + '쪽 · ' + (problemNoRange(cur) || '문제 없음') + ' · ' + cnt + '문제 · 답 제외 · A4 1장';
+    $('#printMenu').hidden = false;
+    var first = $('#pmCurrent');
+    if (first && first.focus) first.focus();
+  }
+  function closePrintMenu() { $('#printMenu').hidden = true; }
+
+  function preparePrint(kind) {
+    if (!state.data) return;
+    var root = $('#printRoot');
+    var pages = kind === 'current' ? [state.data.pages[state.idx]] : state.data.pages;
+    if (kind === 'answers') buildAnswerKey(root, pages);
+    else buildWorksheet(root, pages, { full: kind === 'all' });
+    state.printKind = kind;
+    printPrepared = true;
+  }
+  function printNow(kind) {
+    closePrintMenu();
+    if (!$('#drawer').hidden) closeDrawer();
+    preparePrint(kind);
+    try { window.print(); }
+    catch (e) { printPrepared = false; toast('이 브라우저에서는 인쇄 창을 열지 못했어요'); }
   }
 
   function initSheet(sheet, pg) {
@@ -788,6 +1015,8 @@
     $('#toolbar').classList.toggle('in-text', mode === 'text');
     renderBook();
     updateChips();
+    updateDockPill();
+    syncHeights();
   }
   function setSpread(on) {
     if (on && window.innerWidth < SPREAD_MIN) { toast('두 쪽 펼침은 화면이 넓을 때(900px 이상) 쓸 수 있어요'); return; }
@@ -814,6 +1043,35 @@
     hideBtn.innerHTML = state.inkHidden
       ? '👁 <span class="lbl-full">필기 보이기</span><span class="lbl-short">보이기</span>'
       : '👁 <span class="lbl-full">필기 숨기기</span><span class="lbl-short">숨기기</span>';
+    updateDockPill();
+  }
+
+  /* ───────────── 하단 필기 도구 접기/펼치기 ───────────── */
+  function updateDockPill() {
+    var icon = $('#dockPillIcon'), mode = $('#dockPillMode');
+    if (!icon || !mode) return;
+    if (state.viewMode === 'text') { icon.textContent = '📝'; mode.textContent = '텍스트'; }
+    else if (state.penMode) {
+      var map = { pen: ['✏️', '펜'], highlighter: ['🖍', '형광펜'], eraser: ['🧽', '지우개'] };
+      var cur = map[state.tool] || map.pen;
+      icon.textContent = cur[0]; mode.textContent = cur[1];
+    } else { icon.textContent = '✋'; mode.textContent = '보기'; }
+  }
+  function setDockCollapsed(on, persist) {
+    state.dockCollapsed = !!on;
+    document.body.classList.toggle('dock-collapsed', state.dockCollapsed);
+    var tb = $('#toolbar');
+    var pill = $('#dockPill');
+    tb.hidden = state.dockCollapsed;
+    pill.hidden = !state.dockCollapsed;
+    $$('.dock-toggle, .dock-pill').forEach(function (b) {
+      b.setAttribute('aria-expanded', String(!state.dockCollapsed));
+    });
+    if (persist !== false) {
+      try { localStorage.setItem(DOCK_KEY, state.dockCollapsed ? '1' : '0'); } catch (e) { /* noop */ }
+    }
+    updateDockPill();
+    syncHeights();
   }
   function setPenMode(on) {
     if (on && state.viewMode === 'text') {
@@ -945,7 +1203,7 @@
   /* ───────────── 높이 동기화 ───────────── */
   function syncHeights() {
     var top = $('.topbar').offsetHeight;
-    var tb = $('#toolbar').offsetHeight;
+    var tb = $('#toolbar').hidden ? 52 : $('#toolbar').offsetHeight;
     document.documentElement.style.setProperty('--bar-h', top + 'px');
     document.documentElement.style.setProperty('--tb-h', tb + 'px');
   }
@@ -958,6 +1216,23 @@
     $('#modeText').addEventListener('click', function () { setViewMode('text'); });
     $('#btnSpread').addEventListener('click', function () { setSpread(!state.spread); });
     $('#btnGrid').addEventListener('click', openDrawer);
+
+    // 인쇄 / PDF 메뉴
+    $('#btnPrint').addEventListener('click', function () {
+      if ($('#printMenu').hidden) openPrintMenu(); else closePrintMenu();
+    });
+    $('#printMenu').addEventListener('click', function (e) {
+      if (e.target.closest('[data-pm-close]')) { closePrintMenu(); return; }
+      if (e.target.closest('#pmCurrent')) { printNow('current'); return; }
+      if (e.target.closest('#pmAll')) { printNow('all'); return; }
+      if (e.target.closest('#pmAnswers')) { printNow('answers'); return; }
+    });
+    // 주소창·브라우저 메뉴에서 바로 인쇄(Ctrl+P)해도 지금 보는 쪽 문제지가 나오게
+    window.addEventListener('beforeprint', function () {
+      if (printPrepared || !state.data) return;
+      preparePrint('current');
+    });
+    window.addEventListener('afterprint', function () { printPrepared = false; });
 
     $('#jumpForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -998,6 +1273,10 @@
     $('#btnHideInk').addEventListener('click', toggleInkHidden);
     $('#btnSave').addEventListener('click', function () { downloadComposite(state.activePage); });
 
+    // 하단 필기 도구 접기 / 펼치기
+    $('#btnDockToggle').addEventListener('click', function () { setDockCollapsed(true); });
+    $('#dockPill').addEventListener('click', function () { setDockCollapsed(false); });
+
     // 서랍
     $('#drawer').addEventListener('click', function (e) {
       if (e.target.closest('[data-close]')) closeDrawer();
@@ -1034,8 +1313,10 @@
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (!$('#drawer').hidden) { closeDrawer(); return; }
+        if (!$('#printMenu').hidden) { closePrintMenu(); return; }
         if (state.penMode) { setPenMode(false); return; }
       }
+      if (!$('#printMenu').hidden) return;
       var t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
@@ -1096,10 +1377,14 @@
         state.data = data;
         buildChips();
         buildGrid();
+        updatePrintMenuText();
         bindUI();
 
         try { state.inkHidden = localStorage.getItem(HIDE_KEY) === '1'; } catch (e) { /* noop */ }
         document.body.classList.toggle('ink-hidden', state.inkHidden);
+        var dockSaved = false;
+        try { dockSaved = localStorage.getItem(DOCK_KEY) === '1'; } catch (e) { /* noop */ }
+        setDockCollapsed(dockSaved, false);
         updateToolButtons();
 
         var startIdx = 0;

@@ -27,6 +27,7 @@
       </div>
       <button id="btnSpread" class="btn-ghost" type="button" aria-pressed="false" title="책처럼 두 쪽 펼쳐 보기">📖 <span id="spreadLabel">한 쪽</span></button>
       <button id="btnGrid" class="btn-ghost" type="button" title="전체 목차 미리보기">☰ 목차</button>
+      <button id="btnPrint" class="btn-ghost btn-print" type="button" aria-haspopup="dialog" aria-controls="printMenu" title="답을 지운 A4 문제지로 인쇄하거나 PDF로 저장">🖨️ <span class="lbl-full">인쇄 / PDF</span><span class="lbl-short">인쇄·PDF</span></button>
     </div>
   </div>
   <div class="bar-nav">
@@ -72,8 +73,15 @@
   <div class="tb-row tb-sub">
     <span id="penTarget">보기 모드 · 필기 대상 —쪽</span>
     <span id="saveState" class="save-state">필기는 이 브라우저에 자동 저장됩니다</span>
+    <button id="btnDockToggle" class="dock-toggle" type="button" aria-expanded="true" aria-controls="toolbar" title="필기 도구 접기">▼ 접기</button>
   </div>
 </div>
+
+<button id="dockPill" class="dock-pill" type="button" aria-expanded="false" aria-controls="toolbar" title="필기 도구 펼치기" hidden>
+  <span id="dockPillIcon" aria-hidden="true">✋</span>
+  <span><b id="dockPillMode">보기</b> · 필기 도구</span>
+  <span class="dock-pill-arrow" aria-hidden="true">▲</span>
+</button>
 
 <div id="drawer" class="drawer" hidden>
   <div class="drawer-backdrop" data-close></div>
@@ -86,6 +94,31 @@
     <div id="grid" class="grid"></div>
   </aside>
 </div>
+
+<div id="printMenu" class="print-menu" hidden>
+  <div class="pm-backdrop" data-pm-close></div>
+  <div class="pm-panel" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <header class="pm-head">
+      <strong id="pmTitle">🖨️ 인쇄 / PDF로 저장</strong>
+      <button type="button" class="btn-ghost pm-close" data-pm-close aria-label="닫기">✕ 닫기</button>
+    </header>
+    <p class="pm-hint">답과 풀이를 지운 A4 문제지예요. 인쇄 창에서 프린터를 고르거나 <b>‘PDF로 저장’</b>을 선택하세요.</p>
+    <button type="button" id="pmCurrent" class="pm-opt">
+      <strong>현재 쪽 문제지 출력</strong>
+      <span id="pmCurrentDesc">지금 보는 쪽 · 답 제외 · A4</span>
+    </button>
+    <button type="button" id="pmAll" class="pm-opt">
+      <strong>전체 문제지 출력 <span id="pmAllCount">(18쪽 · 133문제)</span></strong>
+      <span id="pmAllDesc">98~120쪽 전체 · 답 제외 · A4 2단 문제집</span>
+    </button>
+    <button type="button" id="pmAnswers" class="pm-opt pm-opt-sub">
+      <strong>정답·풀이표 출력 (채점용)</strong>
+      <span>답과 풀이가 들어 있어요 · 문제지와 따로 인쇄</span>
+    </button>
+  </div>
+</div>
+
+<div id="printRoot" class="print-root" aria-hidden="true"></div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

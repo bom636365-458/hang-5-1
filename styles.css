@@ -366,6 +366,28 @@ figure.vis .vis-svg { max-width: 560px; }
   font-size: 12px; color: var(--muted); padding: 3px 4px 0;
 }
 .save-state.is-saving { color: var(--brand-dark); font-weight: 700; }
+.dock-toggle {
+  flex: none; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink);
+  min-height: 30px; padding: 0 10px; border-radius: 99px;
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.dock-toggle:active { transform: translateY(1px); }
+
+/* 필기 도구를 접었을 때 하단에 작게 뜨는 알약 버튼 */
+.dock-pill {
+  position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%); z-index: 35;
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 38px; padding: 0 15px; border-radius: 99px;
+  border: 1.5px solid var(--line); background: rgba(255, 255, 255, .97);
+  box-shadow: 0 6px 18px rgba(24, 32, 44, .18); color: var(--ink);
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+.dock-pill b { color: var(--brand-dark); font-weight: 800; }
+.dock-pill .dock-pill-arrow { font-size: 10px; color: var(--muted); margin-left: 1px; }
+.dock-pill:active { transform: translateX(-50%) translateY(1px); }
+body.pen-on .dock-pill { border-color: var(--brand); background: var(--brand-soft); }
 .tool {
   border: 1.5px solid var(--line); background: var(--paper); color: var(--ink);
   min-height: 40px; padding: 0 9px; border-radius: 10px;
@@ -470,6 +492,11 @@ figure.vis .vis-svg { max-width: 560px; }
   .lbl-short { display: inline; }
   .tb-sep { display: none; }
   .toolbar { padding: 6px 7px 4px; }
+  /* 상단 툴바에 인쇄 버튼이 늘어도 넘치지 않게 도구 줄을 둘째 줄로 내린다 */
+  .bar-main { flex-wrap: wrap; row-gap: 5px; }
+  .bar-tools { flex: 1 1 100%; justify-content: flex-start; }
+  .bar-tools .seg-group { flex: 1 1 auto; }
+  .bar-tools .seg { flex: 1 1 0; }
 }
 @media (max-width: 560px) {
   .brand-text strong { font-size: 15px; }
@@ -480,6 +507,234 @@ figure.vis .vis-svg { max-width: 560px; }
   .tb-sub { font-size: 11.5px; }
   .toast { bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
 }
+/* ─────────── 인쇄 / PDF 메뉴 ─────────── */
+.print-menu { position: fixed; inset: 0; z-index: 70; }
+.pm-backdrop { position: absolute; inset: 0; background: rgba(15, 22, 34, .45); }
+.pm-panel {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto;
+  background: var(--paper); border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(15, 22, 34, .3);
+  padding: 14px 14px 15px; display: flex; flex-direction: column; gap: 8px;
+  animation: pmIn .16s ease-out;
+}
+@keyframes pmIn { from { opacity: .5; transform: translate(-50%, -47%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.pm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 0; }
+.pm-head strong { font-size: 17px; letter-spacing: -.01em; }
+.pm-close { min-height: 36px; padding: 0 11px; font-size: 13px; }
+.pm-hint { margin: 0 2px 4px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.pm-hint b { color: var(--brand-dark); }
+.pm-opt {
+  text-align: left; display: flex; flex-direction: column; gap: 2px; width: 100%;
+  border: 1.5px solid var(--line); background: var(--paper); border-radius: 13px;
+  padding: 11px 13px; min-height: 56px;
+}
+.pm-opt strong { font-size: 15.5px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+.pm-opt strong span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.pm-opt > span { font-size: 12.5px; color: var(--muted); font-weight: 600; line-height: 1.45; }
+.pm-opt:hover, .pm-opt:focus-visible { border-color: var(--brand); background: var(--brand-soft); }
+.pm-opt:active { transform: translateY(1px); }
+.pm-opt-sub { border-style: dashed; }
+.pm-opt-sub strong { color: #b02615; }
+
+/* ─────────── 프린트 전용 문제지 (화면에서는 숨김) ───────────
+   A4 210×297mm, 위아래 12mm · 좌우 14mm 여백 → 본문 182×273mm.
+   한 책 쪽(98쪽, 120쪽 …)을 A4 한 장(272mm)에 담고, 좌우 2단 + 가운데 세로 구분선.
+   문제 높이는 인쇄 직전에 화면 밖에서 실제로 재어 좌우 단과 쪽 나눔을 계산한다. */
+#printRoot { display: none; }
+body.print-measure #printRoot { display: block; position: absolute; left: -10000px; top: 0; width: 182mm; }
+.print-root {
+  font-family: var(--font); color: #111827; font-size: 10pt; line-height: 1.5;
+  background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.print-root *, .print-root *::before, .print-root *::after {
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+
+/* 한 장 */
+.pp-sheet { height: 272mm; display: flex; flex-direction: column; overflow: hidden; background: #fff; }
+.pp-head { flex: none; }
+.pp-doc-head {
+  display: flex; align-items: baseline; gap: 4mm;
+  padding-bottom: 2mm; margin-bottom: 2.6mm; border-bottom: .45mm solid #1f2937;
+}
+.pp-doc-head strong { font-size: 13pt; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+.pp-doc-head span { font-size: 8.8pt; font-weight: 600; color: #4b5563; white-space: nowrap; }
+.pp-doc-head .pp-doc-note { margin-left: auto; }
+
+.pp-unit {
+  display: flex; align-items: stretch; height: 9.4mm;
+  border: .45mm solid #2b3440; border-radius: 1mm; overflow: hidden;
+}
+.pp-unit .u-side { flex: 1 1 0; background: #b6bdc8; }
+.pp-unit .u-title {
+  flex: 0 1 auto; display: flex; align-items: center; justify-content: center;
+  padding: 0 6mm; background: #fff; font-size: 13.5pt; font-weight: 800; letter-spacing: -.01em; white-space: nowrap;
+}
+.pp-meta {
+  display: flex; align-items: baseline; gap: 2.4mm;
+  padding: 1.9mm .6mm 1.6mm; border-bottom: .3mm solid #b8c1cf;
+}
+.pp-meta .pp-page { font-size: 13pt; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.pp-meta .pp-sec { font-size: 9.8pt; font-weight: 700; color: #1c54c9; }
+.pp-meta .pp-cont { font-size: 8.4pt; font-weight: 800; color: #111827; border: .28mm solid #111827; border-radius: 99px; padding: .1mm 1.8mm .3mm; }
+.pp-meta .pp-range { margin-left: auto; font-size: 8.6pt; font-weight: 700; color: #4b5563; font-variant-numeric: tabular-nums; }
+
+.pp-body {
+  flex: 1 1 auto; min-height: 0; padding-top: 2.4mm; position: relative;
+}
+/* 좌우 두 단 사이 가운데 얇은 세로 구분선 (테두리+pseudo 요소라 인쇄 PDF에서도 확실히 그려진다) */
+.pp-body::before {
+  content: ""; position: absolute; top: 2.4mm; bottom: 0; left: 50%;
+  width: 0; border-left: .28mm solid #97a1b1; transform: translateX(-.14mm);
+}
+.pp-cols { display: flex; gap: 9.5mm; height: 100%; position: relative; }
+.pp-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.pp-measure { width: 86.25mm; }
+
+/* 문제 카드: 내용은 위에, 남는 높이는 아래 풀이 빈칸(.pp-work)으로 */
+.pp-problem { display: flex; flex-direction: column; min-width: 0; margin-bottom: 3.2mm; }
+.pp-col > .pp-problem:last-child { margin-bottom: 0; }
+.pp-work { flex: 1 1 auto; min-height: 6mm; }
+.pp-problem[data-kind="word"] { flex-grow: 1.5; }
+.pp-problem[data-kind="word"] .pp-work { min-height: 15mm; }
+.pp-problem[data-kind="short"] { flex-grow: 1; }
+.pp-problem[data-kind="short"] .pp-work { min-height: 10mm; }
+.pp-problem[data-kind="twoexpr"] { flex-grow: 1; }
+.pp-problem[data-kind="twoexpr"] .pp-work { min-height: 11mm; }
+.pp-problem[data-kind="box"] { flex-grow: 1; }
+.pp-problem[data-kind="box"] .pp-work { min-height: 9mm; }
+.pp-problem[data-kind="symbol"] { flex-grow: .9; }
+.pp-problem[data-kind="symbol"] .pp-work { min-height: 9mm; }
+.pp-problem[data-kind="choice"] { flex-grow: .8; }
+.pp-problem[data-kind="choice"] .pp-work { min-height: 6mm; }
+.pp-problem[data-kind="match"] { flex-grow: 1; }
+.pp-problem[data-kind="match"] .pp-work { min-height: 9mm; }
+.pp-problem[data-kind="sub"] { flex-grow: 1; }
+.pp-problem[data-kind="sub"] .pp-work { min-height: 9mm; }
+
+/* 문제지 안 문제 본문 타이포그래피 (화면용 텍스트 보기와 별개로 #printRoot 안에서만 덮어쓴다) */
+#printRoot .p-head { display: flex; align-items: center; gap: 1.6mm; margin-bottom: 1.2mm; }
+#printRoot .p-no {
+  display: inline-grid; place-items: center; min-width: 6.2mm; height: 6.2mm; padding: 0 1.5mm;
+  border-radius: 1.5mm; background: #1c54c9; color: #fff;
+  font-size: 9.6pt; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+}
+#printRoot .p-badge, #printRoot .t-jump {
+  background: #fff; color: #1f2937; border: .3mm solid #1f2937;
+  padding: .1mm 1.6mm .3mm; border-radius: 99px; font-size: 8pt; font-weight: 800; white-space: nowrap;
+}
+#printRoot .p-stem { margin: 0 0 1.1mm; font-size: 10pt; font-weight: 600; line-height: 1.62; word-break: keep-all; }
+#printRoot .p-box {
+  margin: 1.4mm 0; padding: 1.8mm 2.4mm; border: .35mm solid #1f2937; border-radius: 2mm;
+  background: #fbfcfe; font-size: 9.6pt; font-weight: 600; line-height: 1.62;
+}
+#printRoot .p-box p { margin: .4mm 0; }
+#printRoot .p-box-inner p { margin: .5mm 0; font-size: 9.7pt; font-weight: 700; }
+#printRoot .p-expr {
+  margin: 1.3mm 0 .4mm; padding: 1.5mm 2.4mm; background: #f1f4f9; border-radius: 2mm;
+  font-size: 10.6pt; font-weight: 700; line-height: 1.65; letter-spacing: .01em;
+  font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere;
+}
+#printRoot .p-expr.two { font-size: 10pt; }
+#printRoot .p-expr .line { display: block; }
+#printRoot .p-expr .line .dot { font-style: normal; color: #6b7280; margin-right: .5em; }
+#printRoot .p-choices { list-style: none; margin: 1.2mm 0 0; padding: 0; display: grid; gap: .9mm; }
+#printRoot .p-choices.cols2 { grid-template-columns: 1fr 1fr; gap: .9mm 3mm; }
+#printRoot .p-choices li { display: flex; gap: 1.3mm; align-items: baseline; font-size: 9.7pt; line-height: 1.5; padding: 0; word-break: keep-all; }
+#printRoot .p-choices .num { flex: none; width: 4.2mm; color: #374151; font-weight: 700; }
+#printRoot .p-choices .lab-inl { flex: none; min-width: 3.6mm; font-weight: 800; color: #1f2937; }
+#printRoot .p-items { list-style: none; margin: 1.2mm 0 0; padding: 0; display: grid; gap: 1mm; }
+#printRoot .p-items.cols2 { grid-template-columns: 1fr 1fr; gap: 1mm 3mm; }
+#printRoot .p-items li { display: flex; gap: 1.4mm; align-items: baseline; font-size: 9.7pt; line-height: 1.55; word-break: keep-all; }
+#printRoot .p-items .lab { flex: none; min-width: 5.2mm; font-weight: 800; color: #1f2937; }
+#printRoot .p-items.row { display: flex; flex-wrap: wrap; gap: 1.2mm 4mm; }
+
+/* 기호·배지·카드·그림 상자 */
+#printRoot .sym { display: inline-block; flex: none; vertical-align: -.13em; margin: 0 .12em; background: #fff; }
+#printRoot .sym.sq { width: .95em; height: .95em; border: .32mm solid currentColor; border-radius: .4mm; }
+#printRoot .sym.cir { width: 1.02em; height: 1.02em; border: .32mm solid currentColor; border-radius: 50%; vertical-align: -.17em; }
+#printRoot .ci {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.42em; height: 1.42em; border: .3mm solid currentColor; border-radius: 50%; background: #fff;
+  font-size: .8em; font-weight: 800; line-height: 1; letter-spacing: 0;
+  vertical-align: -.22em; margin: 0 .06em; padding: 0 0 .04em; white-space: nowrap;
+}
+#printRoot .card {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.75em; height: 1.9em; padding: 0 .3em;
+  border: .4mm solid #374151; border-radius: 1mm; background: #fff;
+  font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; color: #111827;
+}
+#printRoot .card.inl { min-width: 1.5em; height: 1.62em; padding: 0 .16em; font-size: .82em; border-width: .32mm; vertical-align: -.2em; margin: 0 .08em; }
+#printRoot .p-cards { display: flex; flex-wrap: wrap; gap: 1.8mm; margin: 1.6mm 0 .6mm; padding: 2mm 2.4mm; background: #f1f4f9; border-radius: 2mm; font-size: 10pt; }
+#printRoot .t-boki {
+  display: inline-block; background: #2b3440; color: #fff; font-size: .8em; font-weight: 800;
+  padding: .08em .5em .14em; border-radius: .8mm; vertical-align: .06em; letter-spacing: .04em; line-height: 1.25; white-space: nowrap;
+}
+#printRoot .boki-box {
+  position: relative; margin: 3.2mm 0 1.2mm; padding: 2.4mm 2.6mm 2mm;
+  border: .35mm solid #3b4554; border-radius: 2.4mm; background: #fff;
+}
+#printRoot .boki-box.has-tab { padding-top: 3.6mm; }
+#printRoot .boki-tab {
+  position: absolute; top: -2.3mm; left: 2.8mm; background: #2b3440; color: #fff;
+  font-size: 8pt; font-weight: 800; padding: .4mm 2mm .6mm; border-radius: .9mm; line-height: 1.25; letter-spacing: .04em;
+}
+#printRoot .boki-box .p-items, #printRoot .boki-box .p-choices, #printRoot .boki-box .p-box-inner { margin: 0; }
+#printRoot figure.vis { margin: 1.6mm 0 1mm; }
+#printRoot .vis-svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+
+/* 쪽 아래 바 */
+.pp-foot {
+  flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 4mm;
+  padding-top: 1.6mm; margin-top: 2mm; border-top: .3mm solid #b8c1cf;
+  font-size: 8.4pt; font-weight: 600; color: #4b5563;
+}
+.pp-foot b { color: #111827; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pp-foot .pp-ident i { font-style: normal; letter-spacing: .02em; }
+
+/* 정답·풀이표 (채점용, 별도 인쇄) */
+#printRoot.is-answers { font-size: 9pt; }
+.ans-doc-head {
+  display: flex; align-items: baseline; gap: 4mm;
+  padding-bottom: 2mm; margin-bottom: 2.6mm; border-bottom: .45mm solid #1f2937;
+}
+.ans-doc-head strong { font-size: 13pt; font-weight: 800; white-space: nowrap; }
+.ans-doc-head span { font-size: 8.6pt; font-weight: 600; color: #4b5563; }
+.ans-doc-head .ans-note { margin-left: auto; color: #b02615; }
+.ans-flow { column-count: 2; column-gap: 7mm; }
+.ans-page-block { break-inside: avoid; page-break-inside: avoid; margin-bottom: 3.2mm; }
+.ans-page-head {
+  display: flex; align-items: baseline; gap: 2mm; margin-bottom: 1.2mm; padding-bottom: .8mm;
+  border-bottom: .3mm solid #97a1b1;
+}
+.ans-page-head b { font-size: 11pt; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ans-page-head span { font-size: 8.4pt; font-weight: 700; color: #1c54c9; }
+.ans-page-head em { font-style: normal; margin-left: auto; font-size: 8pt; color: #4b5563; font-weight: 600; }
+.ans-item { display: flex; gap: 1.8mm; padding: 1.1mm 0; border-bottom: .22mm dashed #c7cfdb; break-inside: avoid; page-break-inside: avoid; }
+.ans-item:last-child { border-bottom: 0; }
+.ans-no {
+  flex: none; display: inline-grid; place-items: center; min-width: 5.6mm; height: 5.6mm; padding: 0 1.3mm;
+  border-radius: 1.3mm; background: #1f2937; color: #fff; font-size: 8.6pt; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.ans-body { min-width: 0; flex: 1 1 auto; }
+.ans-body .ans-main { margin: 0; font-size: 9.4pt; font-weight: 800; color: #b02615; word-break: keep-all; line-height: 1.5; }
+.ans-body ul { list-style: none; margin: .5mm 0 0; padding: 0; display: grid; gap: .3mm; }
+.ans-body li { font-size: 8.8pt; font-weight: 600; color: #7a2a1e; line-height: 1.5; word-break: keep-all; }
+.ans-body li b { font-weight: 800; }
+.ans-body .explain { margin: .7mm 0 0; font-size: 8.4pt; color: #374151; line-height: 1.55; word-break: keep-all; }
+
+@page { size: A4 portrait; margin: 12mm 14mm; }
+
+@media print {
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+  body > *:not(#printRoot) { display: none !important; }
+  #printRoot { display: block !important; position: static !important; left: auto !important; top: auto !important; width: auto !important; }
+  .pp-sheet { break-after: page; page-break-after: always; }
+  .pp-sheet:last-child { break-after: auto; page-break-after: auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }

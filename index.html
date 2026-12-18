@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c54c9">
+<meta name="description" content="초 5-1 일품 수학 문제집 사진을 책처럼 넘겨 보고, 직접 필기하고, 텍스트로 읽는 웹앱">
+<title>초 5-1 일품 — 책 뷰어</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="bar-main">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">일품<small>5-1</small></span>
+      <div class="brand-text">
+        <strong>초 5-1 일품</strong>
+        <span id="sectionName">불러오는 중…</span>
+      </div>
+    </div>
+    <div class="bar-tools">
+      <div class="seg-group" role="group" aria-label="보기 방식">
+        <button id="modeImage" class="seg is-active" type="button" aria-pressed="true">🖼️ 이미지</button>
+        <button id="modeText" class="seg" type="button" aria-pressed="false">📝 텍스트</button>
+      </div>
+      <button id="btnSpread" class="btn-ghost" type="button" aria-pressed="false" title="책처럼 두 쪽 펼쳐 보기">📖 <span id="spreadLabel">한 쪽</span></button>
+      <button id="btnGrid" class="btn-ghost" type="button" title="전체 목차 미리보기">☰ 목차</button>
+    </div>
+  </div>
+  <div class="bar-nav">
+    <button id="prevBtn" class="nav-arrow" type="button" aria-label="이전 쪽">‹ 이전</button>
+    <div id="chips" class="chips" role="group" aria-label="쪽수 칩 목록"></div>
+    <button id="nextBtn" class="nav-arrow" type="button" aria-label="다음 쪽">다음 ›</button>
+    <form id="jumpForm" class="jump" autocomplete="off">
+      <input id="jumpInput" type="number" min="1" inputmode="numeric" placeholder="쪽" aria-label="쪽수 직접 입력">
+      <button type="submit">이동</button>
+    </form>
+  </div>
+</header>
+
+<main id="stage" class="stage">
+  <div id="book" class="book" aria-live="polite"></div>
+  <p id="pageNote" class="page-note" hidden></p>
+</main>
+
+<div id="toolbar" class="toolbar" role="toolbar" aria-label="필기 도구">
+  <div class="tb-row">
+    <button id="toolView" class="tool primary is-active" type="button" title="보기/스크롤 모드">✋ 보기</button>
+    <button id="toolPen" class="tool" type="button" title="펜 쓰기 모드">✏️ 펜</button>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <div class="swatches pen-only" role="group" aria-label="펜 색상">
+      <button type="button" class="swatch is-active" data-color="#1b2430" style="--sw:#1b2430" aria-label="검정" title="검정"></button>
+      <button type="button" class="swatch" data-color="#1d5bd8" style="--sw:#1d5bd8" aria-label="파랑" title="파랑"></button>
+      <button type="button" class="swatch" data-color="#168a4a" style="--sw:#168a4a" aria-label="초록" title="초록"></button>
+      <button type="button" class="swatch" data-color="#de3b30" style="--sw:#de3b30" aria-label="빨강" title="빨강"></button>
+    </div>
+    <div class="widths pen-only" role="group" aria-label="펜 굵기">
+      <button type="button" class="wbtn" data-width="1" aria-label="얇게" title="얇게"><i style="height:2px"></i></button>
+      <button type="button" class="wbtn is-active" data-width="2" aria-label="보통" title="보통"><i style="height:4px"></i></button>
+      <button type="button" class="wbtn" data-width="3" aria-label="굵게" title="굵게"><i style="height:6px"></i></button>
+    </div>
+    <button id="toolHl" class="tool" type="button" title="형광펜(반투명)">🖍 형광펜</button>
+    <button id="toolEr" class="tool" type="button" title="지우개(획 단위)">🧽 지우개</button>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <button id="btnUndo" class="tool pen-only" type="button" title="되돌리기">↩ <span class="lbl-full">되돌리기</span><span class="lbl-short">되돌리기</span></button>
+    <button id="btnClear" class="tool pen-only" type="button" title="현재 쪽 필기 모두 지우기">🧹 <span class="lbl-full">이 쪽 지우기</span><span class="lbl-short">지우기</span></button>
+    <button id="btnHideInk" class="tool pen-only" type="button" aria-pressed="false" title="필기 숨기기/보이기">👁 <span class="lbl-full">필기 숨기기</span><span class="lbl-short">숨기기</span></button>
+    <button id="btnSave" class="tool pen-only" type="button" title="현재 쪽 필기 합본 이미지 내려받기">⬇ <span class="lbl-full">합본 저장</span><span class="lbl-short">저장</span></button>
+  </div>
+  <div class="tb-row tb-sub">
+    <span id="penTarget">보기 모드 · 필기 대상 —쪽</span>
+    <span id="saveState" class="save-state">필기는 이 브라우저에 자동 저장됩니다</span>
+  </div>
+</div>
+
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-backdrop" data-close></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="전체 목차">
+    <header>
+      <strong>전체 목차</strong>
+      <span id="drawerCount"></span>
+      <button type="button" class="btn-ghost" data-close>✕ 닫기</button>
+    </header>
+    <div id="grid" class="grid"></div>
+  </aside>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

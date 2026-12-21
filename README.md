@@ -113,7 +113,7 @@ python3 add_page.py ~/Downloads/사진.jpg 111 "1. 자연수의 혼합 계산" "
 - 인쇄 스타일: `@page { size: A4 portrait; margin: 12mm 14mm; }`, `@media print`에서 화면 UI(상단 바·칩·툴바·목차·메뉴·무대)를 모두 숨기고 `print-color-adjust: exact`로 SVG·기호 배지·카드·`[보기]` 상자를 선명하게 출력
 - 문제 높이는 인쇄 직전에 화면 밖(`body.print-measure`)에서 mm 단위로 재어, 문제 번호 순서(왼쪽 단 → 오른쪽 단)를 지키면서 두 단 높이가 고르도록 나누고 넘침을 막습니다
 - 브라우저 메뉴/Ctrl+P로 바로 인쇄해도(`beforeprint`) 지금 보는 쪽 문제지가 자동으로 준비됩니다
-- 바로 인쇄할 수 있는 결과물: `downloads/ilpum-5-1-worksheet.pdf`(18장, 답 없음) · `downloads/ilpum-5-1-answer-key.pdf`(5장, 채점용)
+- 바로 인쇄할 수 있는 결과물: `downloads/ilpum-5-1-worksheet.pdf`(23장, 답 없음) · `downloads/ilpum-5-1-answer-key.pdf`(7장, 채점용)
 
 ## 하단 필기 도구 접기 / 펼치기
 
@@ -151,7 +151,7 @@ python3 -m http.server 8765
 
 ## 검증
 
-`tests/test_app.py` — Playwright(Chromium)로 데스크톱 1280×900과 모바일 390×844를 검사합니다(219개 항목: 텍스트 보기 인라인 SVG·기호 배지·카드·그림에 정답 미포함, 인쇄 버튼·메뉴·현재 쪽/전체 23장 173문제 인쇄 DOM·문제별 정답/풀이 미노출·넘침 없음·`@media print` 숨김/2단/구분선·정답표·`beforeprint` 자동 준비·지정 쪽수 선택(드롭다운 범위·칩 복수 선택·실시간 쪽/문제 수·선택 쪽만 문제지/정답표 출력·정답 미포함·모달 잘림 없음)·하단 툴바 접기/펼치기·`localStorage` 기억·🧠 유형·쌍둥이·응용(analysis.json 200 로드·173문제 매핑·패널 펼치기/닫기·배지 3종·쌍둥이/응용 정답·풀이 토글·`rich()` 기호·모바일 390px 넘침 없음·인쇄 DOM 미포함·analysis.json 차단 시 기본 동작 유지) 포함). 쪽 이동·칩·쪽 점프·키보드·스와이프·이미지↔텍스트·정답 토글·펜 4색/굵기/형광펜/지우개/되돌리기/지우기·`localStorage` 저장·새로고침 복원·합본 PNG 다운로드·2쪽 펼침·목차 서랍·가로 넘침 없음·콘솔 에러 0. 실행할 때는 Chrome 실행 파일 경로와 LD_LIBRARY_PATH를 환경에 맞게 지정합니다.
+`tests/test_app.py` — Playwright(Chromium)로 데스크톱 1280×900과 모바일 390×844를 검사합니다(259개 항목: 텍스트 보기 인라인 SVG·기호 배지·카드·그림에 정답 미포함, 인쇄 버튼·메뉴·현재 쪽/전체 23장 173문제 인쇄 DOM·문제별 정답/풀이 미노출·넘침 없음·`@media print` 숨김/2단/구분선·정답표·`beforeprint` 자동 준비·지정 쪽수 선택(드롭다운 범위·칩 복수 선택·실시간 쪽/문제 수·선택 쪽만 문제지/정답표 출력·정답 미포함·모달 잘림 없음)·하단 툴바 접기/펼치기·`localStorage` 기억·🧠 유형·쌍둥이·응용(analysis.json 200 로드·173문제 매핑·패널 펼치기/닫기·배지 3종·쌍둥이/응용 정답·풀이 토글·`rich()` 기호·모바일 390px 넘침 없음·인쇄 DOM 미포함·analysis.json 차단 시 기본 동작 유지) 포함). 쪽 이동·칩·쪽 점프·키보드·스와이프·이미지↔텍스트·정답 토글·펜 4색/굵기/형광펜/지우개/되돌리기/지우기·`localStorage` 저장·새로고침 복원·합본 PNG 다운로드·2쪽 펼침·목차 서랍·가로 넘침 없음·콘솔 에러 0. 실행할 때는 Chrome 실행 파일 경로와 LD_LIBRARY_PATH를 환경에 맞게 지정합니다.
 
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1 &

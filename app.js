@@ -533,6 +533,23 @@
     }
     return svgWrap(W, H, out.join(''), v.alt);
   }
+  // 두 집합이 겹친 둥근 직사각형 그림 (p121 83번: 24의 약수 · 42의 약수, 오른쪽 점선) — 정답(수)은 그리지 않는다
+  function svgVennTwo(v) {
+    var W = 520, H = 196;
+    var bw = 200, bh = 116, by = 54, rx = 56, overlap = 96;
+    var x0 = Math.round((W - (bw * 2 - overlap)) / 2), x1 = x0 + bw - overlap;
+    var cy = by + bh / 2, rr = 17;
+    var lx = (x0 + x1) / 2, mx = (x1 + x0 + bw) / 2, rx2 = (x0 + bw + x1 + bw) / 2;
+    var out = [];
+    out.push('<rect x="' + x0 + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="' + rx + '" fill="#ffffff" stroke="#1f2937" stroke-width="2.8"/>');
+    out.push('<rect x="' + x1 + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="' + rx + '" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-dasharray="8 6"/>');
+    if (v.leftLabel) out.push(svgText(lx, by - 14, String(v.leftLabel), 22, { weight: 700 }));
+    if (v.rightLabel) out.push(svgText(rx2, by - 14, String(v.rightLabel), 22, { weight: 700 }));
+    if (v.left) out.push(svgCircleChar(lx, cy, rr, String(v.left)));
+    if (v.both) out.push(svgCircleChar(mx, cy, rr, String(v.both)));
+    if (v.right) out.push(svgCircleChar(rx2, cy, rr, String(v.right)));
+    return svgWrap(W, H, out.join(''), v.alt);
+  }
 
   function visualHTML(pr) {
     var v = pr.visual;
@@ -546,6 +563,7 @@
       case 'matrix-notation': svg = svgMatrixNotation(v); break;
       case 'step-arrows': svg = svgStepArrows(v); break;
       case 'match-cards': svg = svgMatchCards(v); break;
+      case 'venn-two': svg = svgVennTwo(v); break;
       default: svg = ''; break;
     }
     if (!svg) return fallback;

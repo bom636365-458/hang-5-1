@@ -154,7 +154,7 @@ python3 add_page.py ~/Downloads/사진.jpg 111 "1. 자연수의 혼합 계산" "
 - 추가할 때는 `tools/build_clinic.py`에 `n(...)` 한 덩어리를 더하고 `python3 tools/build_clinic.py`를 실행합니다. 쌍둥이 답을 식으로 계산해 적어 둔 답과 다르면 저장하지 않고 멈춥니다. 교재 문제와 정답은 `pages.json`에서 가져옵니다.
 - `유형별 정답률`은 `report.json`을 읽습니다. 새 자료가 오면 `tools/build_report.py`의 `BATCHES`에 한 줄을 더하고 새 문제를 유형에 넣은 뒤 `python3 tools/build_clinic.py && python3 tools/build_report.py`를 실행합니다. 유형이 빠진 문제가 있으면 멈춥니다.
 - 공책 풀이가 없는 문제(`basis: page`)는 쓴 답으로 짐작한 이유라고 화면에 표시합니다.
-- 힌트 1·2와 해결 방법은 `tools/hints.py`에 있습니다.
+- 힌트 1·2와 해결 방법은 `tools/hints.py`에 있습니다. 힌트마다 풀이 사진에서 비출 자리와 메모는 `tools/marks.py`에 있고, 실행하면 `photos.json`에 들어갑니다.
 - 풀이 사진은 `img/`, 사진 위치는 `photos.json`과 `book.json`에 있습니다. 저장소와 사이트가 공개이므로 이름이 보이는 사진은 넣지 않고 촬영 정보(EXIF)는 지웁니다.
 
 ## 로컬에서 열기

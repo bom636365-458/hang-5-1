@@ -25,7 +25,10 @@ h1{font-size:28px;line-height:1.25;margin:24px 0 6px}h2{font-size:21px;line-heig
 .bk{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;text-decoration:none;color:#143f99;font-weight:600}
 .step{background:var(--paper);border-radius:16px;padding:18px;margin:14px 0}.step>h2{margin:0 0 10px;display:flex;gap:10px;align-items:center}.step>h2 i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font:800 17px/32px sans-serif;text-align:center}
 .q{white-space:pre-line;font-size:18px}
-.ph{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;max-width:560px}.ph img{display:block;width:100%;height:auto}.ph i{position:absolute;border:3px solid var(--yel);border-radius:8px;box-shadow:0 0 0 2000px rgba(24,32,44,.36)}
+.ph{margin:0 0 14px;max-width:560px}.ph figcaption{font-size:15px;font-weight:700;color:var(--mut);margin-bottom:4px}.ph .rel{position:relative}.ph .im{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#fff}.ph img{display:block;width:100%;height:auto}.ph i{position:absolute;border-radius:8px;transition:left .25s,top .25s}.ph i.y{border:3px solid var(--yel);box-shadow:0 0 0 2000px rgba(24,32,44,.42)}.ph i.rd{border:3px solid var(--red)}
+.nt{position:absolute;z-index:2;background:var(--yel);color:var(--ink);font-size:16px;font-weight:700;line-height:1.3;padding:6px 10px;border-radius:9px;box-shadow:0 2px 8px rgba(24,32,44,.35);white-space:nowrap}.nt b{font-weight:800;margin-right:4px}.nt.r{background:var(--red);color:#fff}
+.typ{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}.typ h3{margin:0 0 6px}.typ ol{margin:0;padding-left:22px}.typ li{padding:3px 0}.typ li.x{font-weight:700;color:#8d2516}.typ em{font-style:normal;font-size:14px;font-weight:600}.typ p{margin:6px 0 0}
+@media(prefers-reduced-motion:reduce){.ph i{transition:none}}
 .why{background:var(--redsoft);border-radius:12px;padding:12px 14px}.why b{color:#8d2516}
 .hint{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}.hint h3{margin:0 0 4px;color:#7a5600}.hint .ask{font-size:19px;font-weight:700;line-height:1.5}
 .sol{background:#fff7dc;border-radius:10px;padding:12px 14px;margin-top:10px}.sol p{white-space:pre-line;margin:0}.sol p+p{margin-top:8px}
@@ -47,7 +50,7 @@ details.c{background:var(--paper);border-radius:12px;margin-bottom:8px}details.c
 #s{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;outline:0}#s .top{position:sticky;top:0;z-index:6;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px 6px 16px}.top b{font-size:19px}.top a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:#fff;color:var(--ink);font-weight:700;text-decoration:none}
 .crop{position:relative;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#fff;max-width:560px;margin-bottom:12px}.crop img{position:absolute;max-width:none;height:auto}
 .tb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}.tb button{min-height:48px;padding:4px;border-radius:10px;border:1px solid #b8c3d6;background:var(--paper);font-weight:600;font-size:16px;line-height:1.2}.tb button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);font-weight:800}
-.ph i u{position:absolute;right:6px;width:28px;height:28px;border-radius:50%;color:#fff;font:800 16px/28px sans-serif;text-align:center;text-decoration:none}.ph>u{position:absolute;left:8px;width:28px;height:28px;border-radius:50%;color:#fff;font:800 16px/28px sans-serif;text-align:center;text-decoration:none}.c1{background:#12814f}.c2{background:#c93a26}.c3{background:#1c54c9}
+.ph u{position:absolute;z-index:2;width:30px;height:30px;border-radius:50%;color:#fff;font:800 16px/30px sans-serif;text-align:center;text-decoration:none;box-shadow:0 1px 4px rgba(24,32,44,.4)}.c1{background:#12814f}.c2{background:#c93a26}.c3{background:#1c54c9}
 .pin{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:12px 0}.pin+.pin{border-top:1px solid var(--line)}.pin>u{width:32px;height:32px;border-radius:50%;color:#fff;font:800 17px/32px sans-serif;text-align:center;text-decoration:none}.pin p{margin:0 0 4px;white-space:pre-line}.pin b{font-size:18px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.two div{border:1px solid var(--line);border-radius:10px;padding:10px}.two h3{margin:0 0 6px;font-size:15px;color:var(--mut)}.two p{margin:4px 0;padding:4px 6px;border-radius:6px;font-size:16px;line-height:1.5}.two .x{background:var(--redsoft);color:#8d2516;font-weight:700}.two .y{background:var(--oksoft);color:#0b5637}
 @media(min-width:1000px){body.open{--sw:min(50vw,720px)}#s{left:auto;width:min(50vw,720px);border-left:1px solid #b8c3d6}body.open #v,body.open header{margin-right:var(--sw)}body.open #v{max-width:none}}
@@ -98,8 +101,15 @@ function pics(p,v){const L=p[0]==='m'?BK.mis[+p[1]]:v==='note'?BK.note[p]:[BK[v]
 /* 2. 힌트 창: 힌트 1 → 힌트 2 → 왜 틀렸나(번호) → 나란히 → 개념 → 연습 */
 let tab=0;
 const steps=c=>({pre:c.steps.slice(0,Math.max(0,c.steps.findIndex(x=>x[0]==='!'))),bad:c.steps.filter(x=>x[0]==='!').map(x=>x.slice(1))});
-function photo(k,pins){const p=PH[k];if(!p)return'';const c=p.s.map(v=>v*100),pre=pins&&steps(C[k]).pre.length,z=pre?1:0;
-  return `<div class="ph"><img src="img/${e(p.f)}" width="${p.w}" height="${p.h}" alt="내가 쓴 풀이. 노란 상자가 다시 볼 곳"><i style="left:${c[0]}%;top:${c[1]}%;width:${c[2]}%;height:${c[3]}%">${pins?`<u class="c2" style="top:${p.s[1]<.08?2:-15}px">${1+z}</u><u class="c3" style="${p.s[1]+p.s[3]>.9?`top:${p.s[1]<.08?2:-15}px`:"bottom:-15px"};right:40px">${2+z}</u>`:''}</i>${pre?`<u class="c1" style="top:${Math.max(4,p.s[1]*.3*100/1)}%${p.s[1]<.16?';display:none':''}">1</u>`:''}</div>`}
+/* mode: 0·1 힌트(노란 칸과 메모), 2 번호 핀, 3 틀린 줄, -1 표시 없음. src: 1 공책 과정, 0 책 */
+function photo(k,mode,src){
+  const P=PH[k];if(!P)return'';const m=mode<0?null:mode<2?P.h[mode]:P.x,at=src??m.a,p=at?P.a:P,b=m&&m.b.map(v=>v*100),H=p.h/p.w*330;
+  const z=mode===2&&steps(C[k]).pre.length?1:0,nt=mode===0||mode===1?`<b>힌트 ${mode+1}</b> ${e(m.n)}`:mode===3?'여기서 달라졌어요':'';
+  let pos='',pad=0;if(b){const dn=(100-b[1]-b[3])/100*H,up=b[1]/100*H;if(dn>=44||up<44){pos=`top:calc(${b[1]+b[3]}% + 7px);`;pad=dn<44?44-dn:0}else pos=`bottom:calc(${100-b[1]}% + 7px);`;pos+=b[0]+b[2]/2<50?`left:${Math.min(b[0],45)}%`:`right:${Math.min(Math.max(1,100-b[0]-b[2]),45)}%`}
+  return `<figure class="ph"${pad?` style="padding-bottom:${Math.round(pad)}px"`:''}><figcaption>${at?P.a.redo?'다시 푼 과정':'공책에 푼 과정':P.f&&C[k].basis==='page'||P.pg||P.a?'책에 쓴 답':'공책에 푼 과정'}</figcaption><div class="rel"><div class="im"><img src="img/${e(p.f)}" width="${p.w}" height="${p.h}" alt="내가 쓴 풀이">${b?`<i class="${mode<2?'y':'rd'}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%"></i>`:''}</div>${mode===2?`${z&&b[1]>16?`<u class="c1" style="left:6px;top:${b[1]*.35}%">1</u>`:''}<u class="c2" style="left:calc(${Math.min(b[0]+b[2],96)}% - 15px);top:calc(${b[1]}% - 13px)">${1+z}</u><u class="c3" style="left:calc(${Math.min(b[0]+b[2],96)}% - 50px);top:calc(${b[1]}% - 13px)">${2+z}</u>`:nt?`<span class="nt ${mode<2?'':'r'}" style="${pos}">${nt}</span>`:''}</div></figure>`;
+}
+const other=(k,mode)=>{const P=PH[k];if(!P||!P.a)return'';const at=mode<2?P.h[mode].a:P.x.a;return at?'':photo(k,-1,1)};
+const typed=c=>c.basis==='note'?`<div class="typ"><h3>내 풀이 과정</h3><ol>${c.steps.map(x=>`<li class="${x[0]==='!'?'x':''}">${e(x.replace(/^!/,''))}${x[0]==='!'?' <em>← 다시 볼 줄</em>':''}</li>`).join('')}</ol>${c.child?`<p>내가 쓴 답: <b>${e(c.child)}</b></p>`:''}</div>`:c.child?`<div class="typ"><h3>내가 쓴 답</h3><p><b>${e(c.child)}</b></p></div>`:'';
 function crop(k){const g=BK&&BK.reg[k];if(!g)return'';const b=BK.kid[k.split('-')[0]];return `<div class="crop" role="img" aria-label="${e(qText(prob(k)))}" style="aspect-ratio:${(g[2]*b[1]/(g[3]*b[2])).toFixed(4)}"><img src="img/${b[0]}" alt="" style="width:${100/g[2]}%;left:${-g[0]/g[2]*100}%;top:${-g[1]/g[3]*100}%"></div>`}
 function panel(k){
   const c=C[k],s=steps(c),h=c.hints[tab],guess=c.basis==='page'&&k!=='98-2'?'<p class="mut">공책에 풀이가 없어서, 쓴 답을 보고 짐작한 이유예요.</p>':'';
@@ -108,8 +118,7 @@ function panel(k){
   const body=tab<2?`<div class="hint"><p class="ask">${e(h.q)}</p>${reveal('해결 방법 보기',`<p>${e(h.s)}</p>`)}</div>`:
    tab===2?`${z?pin(1,'c1','여기까지 풀었어요',`<p>${s.pre.map(e).join('\n')}</p>`):''}${pin(1+z,'c2','여기서 틀렸어요',`<p>${s.bad.map(e).join('\n')}</p><p>${e(c.why)}</p>${guess}`)}${pin(2+z,'c3','이렇게 고쳐요',`<p>${c.fix.map(e).join('\n')}</p><p>${e(c.do)}</p>`)}`:
    `<div class="two"><div><h3>내 풀이</h3>${c.steps.map(x=>`<p class="${x[0]==='!'?'x':''}">${e(x.replace(/^!/,''))}</p>`).join('')}${c.child?`<p>답: ${e(c.child)}</p>`:''}</div><div><h3>바른 풀이</h3>${c.fix.map(x=>`<p class="y">${e(x)}</p>`).join('')}${c.answer?`<p><b>답: ${e(c.answer)}</b></p>`:''}</div></div>`;
-  const pg=PH[k]&&PH[k].pg;
-  return `${PH[k]?photo(k,tab===2):c.child&&!BK?`<p>내가 처음 쓴 답: <b>${e(c.child)}</b></p>`:''}<div class="tb" role="group" aria-label="도움 고르기">${['힌트 1','힌트 2','왜 틀렸나','나란히 보기'].map((n,i)=>`<button type="button" data-tab="${i}" aria-pressed="${tab===i}">${n}</button>`).join('')}</div><div aria-live="polite">${body}</div>${next}`;
+  return `<div class="tb" role="group" aria-label="도움 고르기">${['힌트 1','힌트 2','왜 틀렸나','나란히 보기'].map((n,i)=>`<button type="button" data-tab="${i}" aria-pressed="${tab===i}">${n}</button>`).join('')}</div>${photo(k,tab)}<div aria-live="polite">${body}</div>${tab<2?typed(c):''}${other(k,tab)}${next}`;
 }
 const free=(h,x,id)=>x?`<div class="t"><h3>${h}</h3><p class="q">${e(x.q)}</p>${reveal('정답과 풀이 보기',`<p><b>${e(x.a)}</b></p><p>${e(x.sol)}</p>`)}</div>`:'';
 function res(k,i){
@@ -123,7 +132,7 @@ function problem(k){
     return `${top}<div class="step"><p><span class="tag g">맞은 문제</span></p>${crop(k)||`<p class="q">${e(qText(q))}</p>`}${reveal('정답과 풀이 보기',`<p><b>${e(aText(q))}</b></p>${q.explain?`<p>${e(q.explain)}</p>`:''}`)}</div><div class="step"><h2>더 풀어 보기</h2>${free('유형 문제',a.twin)}${free('조금 어려운 문제',a.applied)}</div><div class="nav"><a class="btn" href="#p${p}">책으로</a>${nx?`<a class="btn" href="#${nx}">${no(nx)} ›</a>`:''}</div></div>`}
   const t=T(c.type),g=R.types.find(x=>x.note.includes(k)||x.items.some(i=>i.k===k)),a=AN[c.rel||k]||{},n=ORD[ORD.indexOf(k)+1];
   return `${top}${PH[k]&&PH[k].pg?'':`<section class="step"><h2>문제</h2>${crop(k)||`<p class="q" style="margin:0">${e(c.q)}</p>`}</section>`}
-<section class="step"><h2>힌트 보고 다시 풀기</h2><div id="pn">${panel(k)}</div></section>
+<section class="step"><h2>내 풀이에서 힌트 찾기</h2><div id="pn">${panel(k)}</div></section>
 <section class="step"><h2>이 개념을 알아야 해요</h2><p class="rule">${e(t.rule)}</p><ul>${t.body.map(b=>`<li>${e(b)}</li>`).join('')}</ul>${g?`<h3>${e(g.name)}, 이렇게 풀어요</h3><ol style="margin:0;padding-left:22px">${g.how.map(x=>`<li>${e(x)}</li>`).join('')}</ol>`:''}</section>
 <section class="step"><h2>연습 문제</h2>${c.twins.map((x,i)=>`<div class="t"><h3>쌍둥이 문제 ${i+1}</h3><p class="q">${e(x.q)}</p><form data-i="${i}"><input id="a${i}" aria-label="쌍둥이 문제 ${i+1} 답" autocomplete="off" placeholder="${/,/.test(x.a)?'답이 여러 개면 쉼표로':'답'}"><button class="btn pri">확인</button></form><div class="res" aria-live="polite">${res(c,i)}</div></div>`).join('')}${free('유형 문제',a.twin)}${free('조금 어려운 문제',c.hard||a.applied)}</section>
 <div id="fn">${fbtn(k)}</div><div class="nav"><a class="btn" href="#p${p}">책으로</a>${n?`<a class="btn pri" href="#${n}">다음: ${e(short(n))} ›</a>`:''}</div></div>`;
@@ -144,7 +153,7 @@ function openStat(d){
   if(d.querySelector('.in'))return;let h='';
   if(d.dataset.ty){const t=R.types.find(x=>x.id===d.dataset.ty),K=ORD.filter(k=>t.note.includes(k)||t.items.some(i=>i.k===k&&i.s!=='o'));
     h=`<h3>${K.length?'틀린 문제 풀러 가기':'틀린 문제가 없어요'}</h3><div class="links">${K.map(link).join('')}</div><h3>알아야 할 개념</h3><ul>${t.know.map(x=>`<li>${e(x)}</li>`).join('')}</ul><h3>푸는 순서</h3><ol style="margin:0;padding-left:22px">${t.how.map(x=>`<li>${e(x)}</li>`).join('')}</ol>`}
-  else{const t=T(d.dataset.mi);h=`<p class="rule" style="margin-top:12px">${e(t.rule)}</p><ul>${t.body.map(x=>`<li>${e(x)}</li>`).join('')}</ul>${ORD.filter(k=>C[k].type===t.id).map(k=>`<article><h3 style="margin-top:0">${e(short(k))}</h3>${photo(k)}<p>${e(C[k].why)}</p><a class="btn" href="#${k}">이 문제 풀기</a></article>`).join('')}`}
+  else{const t=T(d.dataset.mi);h=`<p class="rule" style="margin-top:12px">${e(t.rule)}</p><ul>${t.body.map(x=>`<li>${e(x)}</li>`).join('')}</ul>${ORD.filter(k=>C[k].type===t.id).map(k=>`<article><h3 style="margin-top:0">${e(short(k))}</h3>${photo(k,3)}<p>${e(C[k].why)}</p><a class="btn" href="#${k}">이 문제 풀기</a></article>`).join('')}`}
   d.insertAdjacentHTML('beforeend',`<div class="in">${h}</div>`);
 }
 /* 화면 바꾸기 */

@@ -77,7 +77,7 @@ const norm=s=>{s=String(s).replace(/[xX*]/g,'×').replace(/\//g,'÷').replace(/[
 const T=id=>D.types.find(t=>t.id===id),name=k=>k.page?k.page+'쪽 '+k.no+'번':k.no;
 function head(){
   const n=s=>D.cases.filter(k=>k.st===s).length,v=Object.values(rec),again=v.filter(r=>r.trap).length;
-  $('#lead').textContent='교재 '+R.batches.reduce((a,b)=>a+b.n,0)+'문제의 유형별 정답률과, 오답 '+D.cases.length+'문제의 진단과 힌트예요. 다시 풀 문제가 '+n('todo')+'개, 스스로 고친 문제가 '+n('done')+'개, 답은 맞았지만 방법을 점검할 문제가 '+n('method')+'개예요.';
+  $('#lead').textContent='교재 '+R.batches.reduce((a,b)=>a+b.n,0)+'문제의 유형별 정답률과, 오답 '+D.cases.length+'문제의 진단과 힌트예요. 공책 문제까지 합쳐 다시 풀 문제가 '+n('todo')+'개, 스스로 고친 문제가 '+n('done')+'개, 답은 맞았지만 방법을 점검할 문제가 '+n('method')+'개예요.';
   $('#rec').textContent=v.length?'쌍둥이 '+D.cases.length*2+'문제 중 '+v.filter(r=>r.ok).length+'문제 성공'+(again?' · 같은 실수가 '+again+'문제에서 다시 나왔어요':''):'빨간 막대의 개념부터 읽고, 힌트로 스스로 고친 뒤 쌍둥이 2문제를 풀어 보세요.';
 }
 function bars(){
@@ -113,7 +113,7 @@ const keysOf=t=>[...t.items.filter(i=>i.c).map(i=>i.k),...t.note];
 function types(){
   const all=R.types.flatMap(t=>t.items),o=cnt(all,'o'),td=cnt(all,'todo'),L=['','기본','보통','중상','어려움','최고'],
    S=R.types.map(t=>({...t,o:cnt(t.items,'o'),p:pc(cnt(t.items,'o'),t.items.length)})).sort((a,b)=>a.p-b.p),W=S.filter(t=>t.p<60);
-  $('#types').innerHTML=`<h2>처음에 맞힌 비율</h2><div class="big"><div><b>${pc(o,all.length)}%</b><span>${all.length}문제 중 ${o}문제</span></div><div><b>${pc(all.length-td,all.length)}%</b><span>다시 풀어 맞힌 것까지</span></div><div><b>${td}문제</b><span>아직 다시 풀 문제</span></div></div>
+  $('#types').innerHTML=`<h2>처음에 맞힌 비율</h2><div class="big"><div><b>${pc(o,all.length)}%</b><span>${all.length}문제 중 ${o}문제</span></div><div><b>${pc(all.length-td,all.length)}%</b><span>다시 풀어 맞힌 것까지</span></div><div><b>${td}문제</b><span>교재에서 다시 풀 문제</span></div></div>
 <h2>먼저 볼 취약 유형 ${W.length}개</h2><p>${W.map(t=>`<b>${e(t.name)}</b> ${t.p}%`).join(' · ')||'60%보다 낮은 유형이 없어요.'}</p>
 <h2>유형별 정답률</h2><p class="key lg"><span class="o"></span>처음에 맞음<span class="done"></span>다시 풀어 맞음<span class="todo"></span>다시 풀기</p>
 <div class="st" role="group" aria-label="단원 고르기">${[[0,'전체'],[1,'1단원 혼합 계산'],[2,'2단원 약수와 배수']].map(([k,v])=>`<button type="button" data-u="${k}" aria-pressed="${un===k}">${v}</button>`).join('')}</div>

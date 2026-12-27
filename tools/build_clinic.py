@@ -529,8 +529,9 @@ C.sort(key=lambda k:(ids.index(k['type']),k['st']!='todo',k.get('page',999),int(
 # basis='page'는 공책 풀이가 없어 쓴 답으로 짐작한 문제입니다. 화면에 그렇게 표시합니다.
 # 공책에만 있는 문제에 붙일 유형 문제·조금 어려운 문제 (analysis.json의 키)
 REL={'m-m5':'107-72','m-m6':'107-72','m-m7':'107-71','m-m8':'108-79','m-392':'102-32','m-n5':'110-91','m-3984':'107-69','m-490':'108-76','m-n42':'119-68','m-n3':'118-62','m-gcd':'121-81','m-6-1':'123-101','m-g2':'114-28','m-36':'122-89','m-840':'124-110','m-n36':'117-54','m-n47':'116-41'}
+UNITS={p['page']:int(p['unit'].split('.')[0]) for p in json.load(open(ROOT+'/pages.json',encoding='utf8'))['pages']}
 for k in C:
-    if k['key'][0]=='m': k['rel']=REL[k['key']]; k['ord']=list(REL).index(k['key']); k['unit']=1 if k['ord']<8 else 2
+    if k['key'][0]=='m': k['rel']=REL[k['key']]; k['ord']=list(REL).index(k['key']); k['unit']=UNITS[int(k['rel'].split('-')[0])]
 # analysis.json의 응용 문제가 유형 문제와 거의 같을 때 대신 쓰는 '조금 어려운 문제': (문제, 답, 풀이, 확인식)
 HARD={
 '120-78':('200을 어떤 수로 나누면 8이 남고, 155를 같은 수로 나누면 11이 남는다. 어떤 수가 될 수 있는 수를 모두 구하여라.','12, 16, 24, 48','200−8 = 192, 155−11 = 144. 최대공약수는 48이에요. 48의 약수 중 11보다 큰 수만 남겨요.',"', '.join(str(x) for x in range(1,200) if 200%x==8 and 155%x==11)"),
@@ -546,6 +547,6 @@ for h,v in HARD.items(): assert eval(v[3])==v[1],(h,eval(v[3]))
 for k in C:
     h=HARD.get(k.get('rel') or k['key'])
     if h: k['hard']=dict(q=h[0],a=h[1],sol=h[2])
-json.dump(dict(updated='2026-12-27',types=TYPES,cases=C),open(ROOT+'/clinic.json','w',encoding='utf8'),ensure_ascii=False,indent=1)
+json.dump(dict(updated=__import__('datetime').date.today().isoformat(),types=TYPES,cases=C),open(ROOT+'/clinic.json','w',encoding='utf8'),ensure_ascii=False,indent=1)
 from collections import Counter
 print(len(C),'문제 ·',2*len(C),'쌍둥이 검증 ·',Counter(k['st'] for k in C),Counter(k['type'] for k in C),'교재',sum('page' in k for k in C))

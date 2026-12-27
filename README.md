@@ -157,6 +157,9 @@ python3 add_page.py ~/Downloads/사진.jpg 111 "1. 자연수의 혼합 계산" "
 - 힌트 1·2와 해결 방법은 `tools/hints.py`에 있습니다. 힌트마다 풀이 사진에서 비출 자리와 메모는 `tools/marks.py`에 있고, 실행하면 `photos.json`에 들어갑니다.
 - 풀이 사진은 `img/`, 사진 위치는 `photos.json`과 `book.json`에 있습니다. 저장소와 사이트가 공개이므로 이름이 보이는 사진은 넣지 않고 촬영 정보(EXIF)는 지웁니다.
 
+- 새 풀이 사진은 `tools/add_photos.py`(눈금 보기, 책 쪽, 공책, 누르는 칸, 풀이 조각)로 넣습니다.
+- 마지막에 `python3 tools/check_clinic.py`가 "통과"여야 합니다. 화면(`clinic.html`)은 `tools/clinic.lock`으로 고정되어 있어, 요청 없이 바뀌면 점검이 멈춥니다. 화면 변경을 요청받아 고친 때에만 `--approve`로 기준을 바꿉니다.
+
 ## 로컬에서 열기
 
 ```bash

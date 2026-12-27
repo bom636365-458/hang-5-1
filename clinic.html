@@ -67,7 +67,7 @@ footer{color:var(--mut);font-size:14px;padding:24px 0 0}
 <script>
 {
 const $=s=>document.querySelector(s),e=s=>String(s??'').replace(/\[\[|\]\]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY='ilpum_5_1_clinic',PRIV=!!document.documentElement.dataset.photos,HOME=document.documentElement.dataset.home;
+const DIR=(location.pathname.match(/^\/([^/]+)\/clinic\.html/)||[])[1],SFX=DIR&&DIR!=='hang-5-1'?'_'+DIR:'',KEY='ilpum_5_1_clinic'+SFX,PRIV=!!document.documentElement.dataset.photos,HOME=document.documentElement.dataset.home;
 let D,R,PJ,AN,PH={},BK=null,C={},S={},ORD=[],rec={};
 try{rec=JSON.parse(localStorage.getItem(KEY))||{}}catch(x){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(x){}};
@@ -78,10 +78,11 @@ const keys=p=>p[0]==='m'?ORD.filter(k=>pageOf(k)===p):PJ.pages.find(x=>x.page===
 const prob=k=>{const [p,n]=k.split('-');return PJ.pages.find(x=>x.page===+p).problems.find(x=>x.no===n)};
 const qText=q=>[q.stem,q.expr,...(q.lines||[]),...(q.choices||[]).map((c,i)=>/^[①-⑧]/.test(c)?c:'①②③④⑤⑥⑦⑧'[i]+' '+c),...(q.items||[]).map(i=>i.label+' '+(i.text||'')),...(q.boxLines||[]),q.cards&&'수 카드 '+q.cards.join(', ')].filter(Boolean).join('\n');
 const aText=q=>q.answer||(q.items||[]).filter(i=>i.answer).map(i=>i.label+' '+i.answer).join('\n');
-const PAGES=()=>[...PJ.pages.filter(p=>p.page<111).map(p=>String(p.page)),'m0',...PJ.pages.filter(p=>p.page>110).map(p=>String(p.page)),'m1'];
+const unitOf=p=>R.types.find(t=>t.items.some(i=>i.p===+p)).unit,UN=()=>[...new Set(PJ.pages.map(p=>unitOf(p.page)))];
+const PAGES=()=>UN().flatMap(u=>[...PJ.pages.filter(p=>unitOf(p.page)===u).map(p=>String(p.page)),...(ORD.some(k=>pageOf(k)==='m'+(u-1))?['m'+(u-1)]:[])]);
 const reveal=(label,html)=>`<button type="button" class="btn" data-rv="${label}" aria-expanded="false">${label}</button><div class="sol" hidden>${html}</div>`;
 /* 1. 책 화면: 쪽을 고르고 사진 속 문제를 누른다 */
-function strip(p){return `<nav class="strip" aria-label="쪽 고르기">${[...PJ.pages.filter(x=>x.page<111).map(x=>String(x.page)),'m0',...PJ.pages.filter(x=>x.page>110).map(x=>String(x.page)),'m1'].map(q=>{const w=wrong(q),l=w.filter(k=>!fin(k)).length;return `<a href="#p${q}"${q===p?' aria-current="page"':''}>${q[0]==='m'?'공책 '+(+q[1]+1):q}<small class="${l?'':'g'}">${l?'틀림 '+l:w.length?'끝냄':'맞음'}</small></a>`}).join('')}</nav>`}
+function strip(p){return `<nav class="strip" aria-label="쪽 고르기">${PAGES().map(q=>{const w=wrong(q),l=w.filter(k=>!fin(k)).length;return `<a href="#p${q}"${q===p?' aria-current="page"':''}>${q[0]==='m'?'공책 '+(+q[1]+1):q}<small class="${l?'':'g'}">${l?'틀림 '+l:w.length?'끝냄':'맞음'}</small></a>`}).join('')}</nav>`}
 const cls=k=>C[k]?fin(k)?'fin':'bad':'ok';
 function hot(p){return keys(p).map(k=>{const g=BK.reg[k];return `<a class="hs ${cls(k)}" data-k="${k}" href="#${k}" aria-label="${no(k)} ${C[k]?fin(k)?'끝낸 문제':'틀린 문제, 힌트 보기':'맞은 문제'}" style="left:${g[0]*100}%;top:${g[1]*100}%;width:${g[2]*100}%;height:${g[3]*100}%">${C[k]?`<span>${no(k)} ${fin(k)?'끝냄':'힌트'}</span>`:''}</a>`}).join('')}
 function page(p){
@@ -90,14 +91,14 @@ function page(p){
   return `${HOME?`<a class="bk" href="${HOME}${m?'':'#'+p}">‹ 홈페이지로 (필기·인쇄)</a>`:''}${strip(p)}
 <div class="bar"><h1>${pname(p)}</h1>${n?`<a class="bk" style="margin:0" href="#${n}">${f?'이어서':'처음부터'} 풀기: ${e(short(n))} ›</a>`:'<b>모두 끝냈어요!</b>'}</div>
 <p>${w.length?`${m||BK?'빨간 칸을':'틀린 문제를'} 누르면 힌트 창이 열려요. 이 쪽에서 틀린 문제는 ${w.length}개예요.`:'이 쪽은 모두 맞았어요.'}</p>
-${BK&&!m?`<div class="st" role="group" aria-label="사진 고르기">${[['kid','내가 푼 책'],['note','공책 풀이'],['key','정답 책']].map(([v,n])=>`<button type="button" data-pic="${v}" aria-pressed="${v==='kid'}">${n}</button>`).join('')}</div><div class="book" id="book"><img src="img/${BK.kid[p][0]}" width="${BK.kid[p][1]}" height="${BK.kid[p][2]}" alt="${p}쪽, 내가 푼 책"><div id="hot">${hot(p)}</div></div><div id="pics"></div>`:
+${BK&&!m?`<div class="st" role="group" aria-label="사진 고르기">${[['kid','내가 푼 책'],['note','공책 풀이'],...(BK.key[p]?[['key','정답 책']]:[])].map(([v,n])=>`<button type="button" data-pic="${v}" aria-pressed="${v==='kid'}">${n}</button>`).join('')}</div><div class="book" id="book"><img src="img/${BK.kid[p][0]}" width="${BK.kid[p][1]}" height="${BK.kid[p][2]}" alt="${p}쪽, 내가 푼 책"><div id="hot">${hot(p)}</div></div><div id="pics"></div>`:
  m&&BK?`<div class="cards">${keys(p).map(k=>`<a class="${cls(k)}" data-k="${k}" href="#${k}"><b>${e(C[k].no)}</b><img src="img/${e(PH[k].f)}" alt="" loading="lazy"></a>`).join('')}</div>`:list()+(m?'':`<p><a class="bk" href="index.html#${p}">책에서 ${p}쪽 보기</a></p>`)}
 <div class="nav" style="grid-template-columns:1fr 1fr">${i?`<a class="btn" href="#p${P[i-1]}">‹ ${pname(P[i-1])}</a>`:'<span></span>'}${P[i+1]?`<a class="btn" href="#p${P[i+1]}">${pname(P[i+1])} ›</a>`:''}</div>
 <p class="mut" style="margin:0">틀린 문제 ${ORD.length}개 중 ${f}개 끝냈어요</p><div class="pgb"><i style="width:${f/ORD.length*100}%"></i></div>
 ${m&&BK?`<h2>공책 전체 사진</h2><div id="pics">${pics(p)}</div>`:''}`;
 }
 const zimg=m=>`<div class="zm"><img src="img/${e(m[0])}" width="${m[1]}" height="${m[2]}" alt="사진. 누르면 크게 보여요" loading="lazy"></div>`;
-function pics(p,v){const L=p[0]==='m'?BK.mis[+p[1]]:v==='note'?BK.note[p]:[BK[v][p]];return L.length?'<p class="mut">사진을 누르면 크게 보여요.</p>'+L.map(zimg).join(''):'<p>이 쪽은 공책 풀이 사진이 없어요.</p>'}
+function pics(p,v){const L=p[0]==='m'?BK.mis[+p[1]]||[]:v==='key'&&!BK.key[p]?[]:v==='note'?BK.note[p]||[]:[BK[v][p]];return L.length?'<p class="mut">사진을 누르면 크게 보여요.</p>'+L.map(zimg).join(''):'<p>이 쪽은 공책 풀이 사진이 없어요.</p>'}
 /* 2. 힌트 창: 힌트 1 → 힌트 2 → 왜 틀렸나(번호) → 나란히 → 개념 → 연습 */
 let tab=0;
 const steps=c=>({pre:c.steps.slice(0,Math.max(0,c.steps.findIndex(x=>x[0]==='!'))),bad:c.steps.filter(x=>x[0]==='!').map(x=>x.slice(1))});
@@ -157,7 +158,7 @@ function openStat(d){
   d.insertAdjacentHTML('beforeend',`<div class="in">${h}</div>`);
 }
 /* 화면 바꾸기 */
-let cur='',vp='',LAST='ilpum_5_1_page';
+let cur='',vp='',LAST='ilpum_5_1_page'+SFX;
 function go(){
   let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(x){}
   const isQ=C[id]||/^\d+-\d+$/.test(id)&&PJ.pages.some(p=>p.page===+id.split('-')[0]&&p.problems.some(q=>q.no===id.split('-')[1]));
@@ -186,7 +187,7 @@ document.addEventListener('click',x=>{
 const get=f=>fetch(f,{cache:'no-store'}).then(r=>{if(!r.ok)throw r;return r.json()});
 Promise.all([get('clinic.json'),get('report.json'),get('pages.json'),get('analysis.json'),PRIV?get('photos.json').catch(()=>({})):{},PRIV?get('book.json').catch(()=>null):null]).then(a=>{
   [D,R,PJ,AN,PH,BK]=a;D.cases.forEach(c=>C[c.key]=c);
-  const n=k=>isM(k)?[C[k].unit===1?110.5:999,C[k].ord]:k.split('-').map(Number);
+  const n=k=>isM(k)?[Math.max(...PJ.pages.filter(p=>unitOf(p.page)===C[k].unit).map(p=>p.page))+.5,C[k].ord]:k.split('-').map(Number);
   ORD=Object.keys(C).sort((a,b)=>{const x=n(a),y=n(b);return x[0]-y[0]||x[1]-y[1]});
   go();addEventListener('hashchange',go);
 }).catch(x=>{console.error(x);$('#v').innerHTML='<p style="padding-top:24px">자료를 불러오지 못했어요. 새로고침해 주세요.</p>'});

@@ -73,7 +73,7 @@ idx={}
 for t in T:
     for no in t[3]:
         assert (t[1],no) not in idx,(t[0],no); idx[(t[1],no)]=t[0]
-unit=lambda pg:1 if pg<=110 else 2
+UNITS={p['page']:int(p['unit'].split('.')[0]) for p in P};unit=UNITS.get
 out={t[0]:[] for t in T};done=set();B=[]
 for d,name,pages in BATCHES:
     n=w=0

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오답 클리닉</title>
-<meta name="claude:search" content="초 5-1 수학 문제집의 오답을 풀이 과정으로 진단하는 학습 페이지입니다. 틀린 줄, 틀린 이유, 고칠 점, 알아야 할 개념을 보고 쌍둥이 문제 2개를 풀며 같은 실수가 반복되는지 확인합니다. 오답 노트, 오답 분석.">
+<meta name="claude:search" content="초 5-1 수학 문제집의 오답을 풀이 과정으로 진단하는 학습 페이지입니다. 틀린 줄, 틀린 이유, 고칠 점, 알아야 할 개념을 보고 쌍둥이 문제 2개를 풀며 같은 실수가 반복되는지 확인합니다. 유형별 정답률과 취약 유형, 단계별 힌트도 볼 수 있습니다. 오답 노트, 성적 분석.">
 <meta name="theme-color" content="#1c54c9">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
@@ -34,15 +34,28 @@ li.x{background:var(--redsoft);color:#8d2516;margin:0 -6px;padding:3px 6px;borde
 .fix{border-color:#a9d9c2}.guess{font-size:14px;color:var(--mut);margin-top:6px}
 .t{border-top:1px dashed #b8c3d6;padding:14px 0 4px;margin-top:12px}.t form{display:flex;gap:8px;margin:8px 0}.t input{flex:1;min-height:44px;border:1px solid #8d9ab0;border-radius:10px;padding:0 12px;font-size:16px;background:#fff}
 .r{border-radius:10px;padding:10px 12px;margin:0 0 8px}.r.ok{background:var(--oksoft);color:#0b5637}.r.bad{background:var(--redsoft);color:#8d2516}
-.sub{font-size:15px}footer{color:var(--mut);font-size:14px;padding:20px 0 40px}
+.sub{font-size:15px}.tabs{display:flex;gap:8px;margin-top:16px}.tabs button{flex:1;max-width:220px;min-height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.6);background:none;color:#fff;font-weight:700}.tabs button[aria-pressed=true]{background:#fff;color:#143f99}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.big div{background:var(--paper);border-radius:14px;padding:12px}.big b{display:block;font-size:28px;line-height:1.2}.big span{font-size:14px;color:var(--mut)}
+.lv{display:grid;grid-template-columns:3.6em minmax(0,1fr) 7em;gap:10px;align-items:center;padding:3px 0}.lv i{display:block;height:12px;border-radius:3px;background:var(--brand)}.lv b{font-size:14px;text-align:right}.trk{background:#dfe5ef;border-radius:3px}
+details.ty.c>summary{grid-template-columns:minmax(0,1fr) auto}.ty .tag{grid-column:auto}.ty .rt{font-size:24px;font-weight:800;line-height:1}.sb{grid-column:1/-1;display:flex;height:14px;border-radius:4px;overflow:hidden;background:#dfe5ef}.sb i{display:block}.sb .o,.lg .o.o{background:#2f9e6c}.sb .done,.lg .done.done{background:#f2b600}.sb .todo,.lg .todo.todo{background:var(--red)}
+.ty small{font-size:14px;color:var(--mut)}.tag.weak{background:var(--red);color:#fff}.tag.mid{background:#fff0c2;color:#6b4b00}.tag.good{background:var(--oksoft);color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips a,.chips span{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:8px;font-weight:700;text-decoration:none;color:#0b5637;background:var(--oksoft)}.chips .done{background:#ffe08a;color:#4d3600}.chips .todo{background:var(--red);color:#fff}
+.lg span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px}.lg span:first-child{margin-left:0}
+.ph{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:10px;margin:12px 0;background:#fff}.ph img{display:block;width:100%;height:auto;max-height:520px;object-fit:fill}.ph i{position:absolute;border:3px solid #f2b600;border-radius:8px;box-shadow:0 0 0 2000px rgba(24,32,44,.4)}
+.ht{display:flex;gap:8px;margin:12px 0}.ht button,.how{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #b8c3d6;background:var(--paper);font-weight:600}.ht button[aria-pressed=true]{background:#f2b600;border-color:#f2b600;color:var(--ink);font-weight:800}
+.ask{font-size:19px;font-weight:700;line-height:1.5}.sol{background:#fff7dc;border-radius:10px;padding:12px;margin-top:10px}
+footer{color:var(--mut);font-size:14px;padding:20px 0 40px}
 @media(max-width:480px){details.c>summary{grid-template-columns:3.6em minmax(0,1fr)}.tag{grid-column:2;justify-self:start}.bar{grid-template-columns:minmax(0,1fr) 5em 2.8em}}
 @media print{header a,.st,.bars,.key,.t form,.sub{display:none!important}}
 </style>
 </head>
 <body>
 <header><div class="w"><a href="index.html">‹ 책으로 돌아가기</a>
-<h1>오답 클리닉</h1><p id="lead">불러오는 중…</p><div class="rec" id="rec" aria-live="polite"></div></div></header>
+<h1>오답 클리닉</h1><p id="lead">불러오는 중…</p><div class="tabs" role="group" aria-label="보기"><button type="button" data-v="types">유형별 정답률</button><button type="button" data-v="diag">문제별 진단·힌트</button></div></div></header>
 <main class="w">
+<div id="types"></div>
+<div id="diag" hidden>
+<div class="panel" id="rec" aria-live="polite" style="margin-top:20px"></div>
 <h2>어디에서 틀리나요?</h2>
 <p class="key"><span></span>먼저 배울 개념 <span></span>고칠 습관</p>
 <div class="bars" id="bars"></div>
@@ -50,21 +63,22 @@ li.x{background:var(--redsoft);color:#8d2516;margin:0 -6px;padding:3px 6px;borde
 <h2 id="listT">문제별 진단</h2>
 <div class="st" id="st" role="group" aria-label="상태로 고르기"></div>
 <div id="list"></div>
+</div>
 <footer>쌍둥이 문제 기록은 이 브라우저에만 저장돼요. “추정”은 공책 풀이가 없거나 글씨가 분명하지 않은 문제예요.</footer>
 </main>
 <script>
 {
 const $=s=>document.querySelector(s),KEY='ilpum_5_1_clinic',ST={todo:'다시 풀기',done:'고쳤어요',method:'방법 점검'};
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let D,rec={},type='',st='';
+let D,R,PH=null,rec={},hs={},type='',st='',grp='',view='types',un=0;
 try{rec=JSON.parse(localStorage.getItem(KEY))||{}}catch(x){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(x){}};
 const norm=s=>{s=String(s).replace(/[xX*]/g,'×').replace(/\//g,'÷').replace(/[-–]/g,'−').trim();if(/[+−×÷]/.test(s))return s.replace(/[\s,]/g,'');return (s.match(/\d+/g)||[]).map(Number).sort((a,b)=>a-b).join(',')};
 const T=id=>D.types.find(t=>t.id===id),name=k=>k.page?k.page+'쪽 '+k.no+'번':k.no;
 function head(){
   const n=s=>D.cases.filter(k=>k.st===s).length,v=Object.values(rec),again=v.filter(r=>r.trap).length;
-  $('#lead').textContent='오답 '+D.cases.length+'문제의 풀이를 진단했어요. 다시 풀 문제가 '+n('todo')+'개, 스스로 고친 문제가 '+n('done')+'개, 답은 맞았지만 방법을 점검할 문제가 '+n('method')+'개예요.';
-  $('#rec').textContent=v.length?'쌍둥이 '+D.cases.length*2+'문제 중 '+v.filter(r=>r.ok).length+'문제 성공'+(again?' · 같은 실수가 '+again+'문제에서 다시 나왔어요':''):'빨간 막대의 개념부터 읽고, 문제마다 쌍둥이 2문제를 풀어 보세요.';
+  $('#lead').textContent='교재 '+R.batches.reduce((a,b)=>a+b.n,0)+'문제의 유형별 정답률과, 오답 '+D.cases.length+'문제의 진단과 힌트예요. 다시 풀 문제가 '+n('todo')+'개, 스스로 고친 문제가 '+n('done')+'개, 답은 맞았지만 방법을 점검할 문제가 '+n('method')+'개예요.';
+  $('#rec').textContent=v.length?'쌍둥이 '+D.cases.length*2+'문제 중 '+v.filter(r=>r.ok).length+'문제 성공'+(again?' · 같은 실수가 '+again+'문제에서 다시 나왔어요':''):'빨간 막대의 개념부터 읽고, 힌트로 스스로 고친 뒤 쌍둥이 2문제를 풀어 보세요.';
 }
 function bars(){
   const c=D.types.map(t=>D.cases.filter(k=>k.type===t.id).length),m=Math.max(...c);
@@ -79,27 +93,65 @@ function res(k,i){
   return (r.ok?`<p class="r ok">맞았어요!${r.n>1?' '+r.n+'번 만에 해냈어요.':''}</p>`:`<p class="r bad">${r.trap?'<b>같은 실수예요.</b> '+e(t.trapmsg):'아직 아니에요. 위의 “고칠 점”을 다시 읽고 풀어 보세요.'}</p>`)+
    (r.show?`<p><b>답 ${e(t.a.replace(/,/g,', '))}</b> · ${e(t.how)}</p>`:'<button type="button" class="sub" data-show="'+i+'">정답과 풀이 보기</button>');
 }
-function body(k){const t=T(k.type);return `<div class="in"><p class="q">${e(k.q)}</p>${k.child?`<p>처음 쓴 답 <b>${e(k.child)}</b>${k.answer?' · 정답 <b>'+e(k.answer)+'</b>':''}</p>`:''}
-<div class="two">${steps(k.steps,'아이의 풀이','')}${steps(k.fix,'바른 풀이','fix')}</div>
+function hint(k){
+  const h=hs[k.key]||(hs[k.key]={t:0,o:[]}),t=T(k.type);
+  return `<div class="ht" role="group" aria-label="힌트">${['힌트 1','힌트 2','정답'].map((n,i)=>`<button type="button" data-h="${i}" aria-pressed="${h.t===i}">${n}</button>`).join('')}</div>`+
+  (h.t<2?`<p class="ask">${e(k.hints[h.t].q)}</p><button type="button" class="how" data-how="${h.t}" aria-expanded="${!!h.o[h.t]}">${h.o[h.t]?'해결 방법 닫기':'해결 방법 보기'}</button>${h.o[h.t]?`<div class="sol">${e(k.hints[h.t].s)}</div>`:''}`:
+  `${k.answer?`<p class="ask">정답 ${e(k.answer)}</p>`:''}<div class="two">${steps(k.steps,'아이의 풀이','')}${steps(k.fix,'바른 풀이','fix')}</div>
 <h3>왜 틀렸을까요?</h3><p>${e(k.why)}</p>${k.basis==='page'?'<p class="guess">공책 풀이 없이 답과 채점만 보고 추정했어요.</p>':''}
 <h3>이렇게 고쳐요</h3><p>${e(k.do)}</p>
-<h3>${t.kind==='concept'?'꼭 알아야 할 개념':'기억할 점'}</h3><p><b>${e(t.rule)}</b> ${e(t.body[0])}</p>
+<h3>${t.kind==='concept'?'꼭 알아야 할 개념':'기억할 점'}</h3><p><b>${e(t.rule)}</b> ${e(t.body[0])}</p>`)}
+const photo=k=>{const p=PH&&PH[k.key];if(!p)return'';const c=p.s.map(v=>v*100);return `<div class="ph"><img src="img/${e(p.f)}" width="${p.w}" height="${p.h}" alt="아이가 쓴 풀이. 노란 상자가 다시 볼 곳" loading="lazy"><i style="left:${c[0]}%;top:${c[1]}%;width:${c[2]}%;height:${c[3]}%"></i></div>`};
+function body(k){return `<div class="in"><p class="q">${e(k.q)}</p>${k.child?`<p>처음 쓴 답 <b>${e(k.child)}</b></p>`:''}
+${photo(k)||(k.basis==='note'?`<ol style="margin-top:12px"><h4>아이의 풀이</h4>${k.steps.map(s=>`<li>${e(s.replace(/^!/,''))}</li>`).join('')}</ol>`:'')}
+<div class="hz">${hint(k)}</div>
 <h3>쌍둥이 문제 2개</h3>${k.twins.map((x,i)=>`<div class="t"><p>${i+1}. ${e(x.q)}</p><form data-i="${i}"><input id="a-${e(k.key)}-${i}" aria-label="쌍둥이 ${i+1}번 답" autocomplete="off" placeholder="${/,/.test(x.a)?'답이 여러 개면 쉼표로':'답'}"><button class="go">확인</button></form><div class="res" aria-live="polite">${res(k,i)}</div></div>`).join('')}
 ${k.page?`<p style="margin-top:14px"><a href="index.html#${k.page}">책에서 ${k.page}쪽 보기</a></p>`:''}</div>`}
+/* ── 유형별 정답률 ── */
+const cnt=(I,x)=>I.filter(i=>i.s===x).length,pc=(a,b)=>b?Math.round(a/b*100):0,lvl=p=>p<60?['weak','취약']:p<80?['mid','연습 필요']:['good','튼튼'];
+const keysOf=t=>[...t.items.filter(i=>i.c).map(i=>i.k),...t.note];
+function types(){
+  const all=R.types.flatMap(t=>t.items),o=cnt(all,'o'),td=cnt(all,'todo'),L=['','기본','보통','중상','어려움','최고'],
+   S=R.types.map(t=>({...t,o:cnt(t.items,'o'),p:pc(cnt(t.items,'o'),t.items.length)})).sort((a,b)=>a.p-b.p),W=S.filter(t=>t.p<60);
+  $('#types').innerHTML=`<h2>처음에 맞힌 비율</h2><div class="big"><div><b>${pc(o,all.length)}%</b><span>${all.length}문제 중 ${o}문제</span></div><div><b>${pc(all.length-td,all.length)}%</b><span>다시 풀어 맞힌 것까지</span></div><div><b>${td}문제</b><span>아직 다시 풀 문제</span></div></div>
+<h2>먼저 볼 취약 유형 ${W.length}개</h2><p>${W.map(t=>`<b>${e(t.name)}</b> ${t.p}%`).join(' · ')||'60%보다 낮은 유형이 없어요.'}</p>
+<h2>유형별 정답률</h2><p class="key lg"><span class="o"></span>처음에 맞음<span class="done"></span>다시 풀어 맞음<span class="todo"></span>다시 풀기</p>
+<div class="st" role="group" aria-label="단원 고르기">${[[0,'전체'],[1,'1단원 혼합 계산'],[2,'2단원 약수와 배수']].map(([k,v])=>`<button type="button" data-u="${k}" aria-pressed="${un===k}">${v}</button>`).join('')}</div>
+${S.filter(t=>!un||t.unit===un).map(t=>{const n=t.items.length,v=lvl(t.p);return `<details class="c ty" data-ty="${t.id}"><summary><span><b>${e(t.name)}</b><br><small>${n}문제 중 ${t.o}문제 · <span class="tag ${v[0]}">${v[1]}</span></small></span><span class="rt">${t.p}%</span><span class="sb">${['o','done','todo'].map(x=>`<i class="${x}" style="width:${cnt(t.items,x)/n*100}%"></i>`).join('')}</span></summary></details>`}).join('')}
+<h2>난이도별 정답률</h2><div class="panel">${[1,2,3,4,5].map(l=>{const I=all.filter(i=>i.l===l),a=cnt(I,'o');return I.length?`<div class="lv"><span>${L[l]}</span><span class="trk"><i style="width:${pc(a,I.length)}%"></i></span><b>${pc(a,I.length)}% (${a}/${I.length})</b></div>`:''}).join('')}</div>
+<h2>자료를 더한 기록</h2><div class="panel">${R.batches.map(b=>`<div class="lv" style="grid-template-columns:minmax(0,1fr) auto"><span>${e(b.date)} · ${e(b.name)} · ${b.n}문제</span><b>${pc(b.ok,b.n)}%</b></div>`).join('')}<p class="guess">새 자료를 더하면 여기에 한 줄씩 쌓이고 위의 정답률이 함께 바뀌어요.</p></div>`;
+}
+function tyBody(t){
+  const K=keysOf(t).map(k=>D.cases.find(c=>c.key===k)).filter(Boolean),m={};K.forEach(k=>m[k.type]=(m[k.type]||0)+1);
+  const c=Object.entries(m).sort((a,b)=>b[1]-a[1]),tr=K.flatMap(k=>[0,1].map(i=>rec[k.key+'/'+i])).filter(Boolean);
+  return `<div class="in"><h3>문제 번호</h3><div class="chips">${t.items.map(i=>i.c?`<a class="${i.s}" href="#${e(i.k)}" title="${e(i.t)}">${e(i.n)}</a>`:`<span class="${i.s}" title="${e(i.t)}">${e(i.n)}</span>`).join('')}</div>${t.items.some(i=>i.c)?'<p class="guess">진단이 있는 번호를 누르면 힌트로 이동해요.</p>':''}${t.items.filter(i=>i.m).map(i=>`<p class="guess">${e(i.n)}번: ${e(i.m)}</p>`).join('')}
+<h3>알아야 할 개념</h3><ul>${t.know.map(x=>`<li>${e(x)}</li>`).join('')}</ul>
+<h3>푸는 순서</h3><p>${t.how.map((x,i)=>`${i+1}. ${e(x)}`).join('<br>')}</p>
+<h3>풀이 예시 (${e(t.ex.k.replace('-','쪽 '))}번)</h3><p><b>${e(t.ex.q)}</b></p>${steps(t.ex.s,'풀이 과정','fix')}
+${c.length?`<h3>여기서 나온 실수</h3><ul>${c.map(([a,n])=>`<li>${e(T(a).name)} ${n}번. ${e(T(a).rule)}</li>`).join('')}</ul>`:'<p style="margin-top:14px">이 유형은 틀린 문제가 없어요.</p>'}
+${K.length?`<p>쌍둥이 연습: ${tr.length?`푼 ${tr.length}문제 중 ${tr.filter(r=>r.ok).length}문제 성공`:'아직 풀지 않았어요'}</p><button type="button" class="go" data-grp="${t.id}">이 유형 오답 ${K.length}개 풀어 보기</button>`:''}</div>`;
+}
 function list(){
-  const a=D.cases.filter(k=>(!type||k.type===type)&&(!st||k.st===st));
-  $('#listT').textContent='문제별 진단 '+a.length+'개';
+  const G=grp&&R.types.find(t=>t.id===grp),g=G&&keysOf(G),a=D.cases.filter(k=>(!g||g.includes(k.key))&&(!type||k.type===type)&&(!st||k.st===st));
+  $('#listT').textContent=(G?G.name+' · ':'')+'문제별 진단 '+a.length+'개';$('#listT').insertAdjacentHTML('beforeend',G?' <button type="button" class="sub" data-all>모든 유형 보기</button>':'');
   $('#list').innerHTML=a.map(k=>`<details class="c" id="q-${e(k.key)}" data-k="${e(k.key)}"><summary><span class="no">${k.page?e(k.no)+'<small>'+k.page+'쪽'+(k.part?' '+e(k.part):'')+'</small>':'공책'}</span><span>${k.page?'':'<b>'+e(k.no)+'</b><br>'}${e(T(k.type).name)}</span><span class="tag ${k.st}">${ST[k.st]}</span></summary></details>`).join('')||'<p>이 조건에 맞는 문제가 없어요.</p>';
 }
 const fill=d=>{if(!d.querySelector('.in'))d.insertAdjacentHTML('beforeend',body(D.cases.find(k=>k.key===d.dataset.k)))};
-function jump(){const id=location.hash.slice(1);if(!id)return;const k=D.cases.find(x=>x.key===id);if(!k)return;type=st='';bars();list();const d=document.getElementById('q-'+id);fill(d);d.open=true;d.scrollIntoView()}
+function show(v){view=v;$('#types').hidden=v!=='types';$('#diag').hidden=v!=='diag';document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(v==='types')types()}
+function jump(){const id=location.hash.slice(1);if(!id)return;if(id==='types'||id==='diag')return show(id);const k=D.cases.find(x=>x.key===id);if(!k)return;type=st=grp='';show('diag');bars();list();const d=document.getElementById('q-'+id);fill(d);d.open=true;d.scrollIntoView()}
 $('#bars').onclick=x=>{const b=x.target.closest('[data-t]');if(b){type=type===b.dataset.t?'':b.dataset.t;bars();list()}};
 $('#st').onclick=x=>{const b=x.target.closest('[data-s]');if(b){st=b.dataset.s;bars();list()}};
 $('#list').addEventListener('toggle',x=>{if(x.target.open)fill(x.target)},true);
 $('#list').addEventListener('submit',x=>{x.preventDefault();const f=x.target,k=D.cases.find(c=>c.key===f.closest('details').dataset.k),i=+f.dataset.i,v=norm(f.querySelector('input').value),t=k.twins[i];if(!v)return;
   const id=k.key+'/'+i,o=rec[id]||{n:0};rec[id]={n:o.ok?o.n:o.n+1,ok:v===norm(t.a),trap:!!t.trap&&v===norm(t.trap),show:!!o.show,at:Date.now()};save();f.nextElementSibling.innerHTML=res(k,i);head()});
 $('#list').addEventListener('click',x=>{const b=x.target.closest('[data-show]');if(!b)return;const k=D.cases.find(c=>c.key===b.closest('details').dataset.k),i=+b.dataset.show;rec[k.key+'/'+i].show=true;save();b.closest('.res').innerHTML=res(k,i)});
-fetch('clinic.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw r;return r.json()}).then(d=>{D=d;head();bars();list();jump();addEventListener('hashchange',jump)}).catch(()=>{$('#lead').textContent='오답 자료를 불러오지 못했어요. 새로고침해 주세요.'});
+document.querySelector('.tabs').onclick=x=>{const b=x.target.closest('[data-v]');if(b){show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){}}};
+$('#types').onclick=x=>{const u=x.target.closest('[data-u]'),g=x.target.closest('[data-grp]'),a=x.target.closest('.chips a');if(u){un=+u.dataset.u;types()}if(g){grp=g.dataset.grp;type=st='';bars();list();show('diag');$('#listT').scrollIntoView()}if(a&&location.hash===a.getAttribute('href')){x.preventDefault();jump()}};
+$('#types').addEventListener('toggle',x=>{const d=x.target;if(d.open&&!d.querySelector('.in'))d.insertAdjacentHTML('beforeend',tyBody(R.types.find(t=>t.id===d.dataset.ty)))},true);
+$('#listT').onclick=x=>{if(x.target.closest('[data-all]')){grp='';list()}};
+$('#list').addEventListener('click',x=>{const b=x.target.closest('[data-h],[data-how]');if(!b)return;const k=D.cases.find(c=>c.key===b.closest('details').dataset.k),h=hs[k.key],z=b.closest('.hz');let q;if(b.dataset.h){h.t=+b.dataset.h;q=`[data-h="${h.t}"]`}else{const i=+b.dataset.how;h.o[i]=!h.o[i];q='[data-how]'}z.innerHTML=hint(k);z.querySelector(q).focus()});
+const get=f=>fetch(f,{cache:'no-store'}).then(r=>{if(!r.ok)throw r;return r.json()});
+Promise.all([get('clinic.json'),get('report.json'),document.documentElement.dataset.photos?get('photos.json').catch(()=>null):null]).then(([d,q,p])=>{D=d;R=q;PH=p;head();bars();list();show('types');jump();addEventListener('hashchange',jump)}).catch(()=>{$('#lead').textContent='오답 자료를 불러오지 못했어요. 새로고침해 주세요.'});
 }
 </script>
 </body></html>

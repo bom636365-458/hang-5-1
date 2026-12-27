@@ -16,8 +16,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{out
 header{background:var(--brand);color:#fff;padding:14px 0 26px}header a{color:#fff;display:inline-flex;align-items:center;min-height:44px}
 h1{font-size:32px;line-height:1.15;margin:4px 0 8px}h2{font-size:21px;margin:30px 0 10px}h3{font-size:16px;margin:20px 0 6px}p{margin:0 0 8px}
 header p{max-width:36em}.rec{background:rgba(255,255,255,.14);border-radius:10px;padding:10px 12px;margin-top:12px}
-.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;width:100%;min-height:44px;padding:4px 10px;border:1px solid transparent;border-radius:10px;background:none;text-align:left}
-.bar[aria-pressed=true]{background:var(--soft);border-color:var(--brand)}.bar i{display:block;height:16px;border-radius:4px;background:#8ba9e6}.bar.concept i{background:var(--red)}.bar b{text-align:right}
+.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.4em;gap:10px;align-items:center;width:100%;min-height:44px;padding:4px 10px;border:1px solid transparent;border-radius:10px;background:none;text-align:left}
+.bar em{font-style:normal;font-size:12px;color:var(--mut)}.les{margin:0 0 10px;border:1px solid var(--brand)}.les article{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.les h4{margin:0;font-size:17px}.lk{display:inline-flex;align-items:center;text-decoration:none;color:#143f99;font-weight:700}.bar[aria-expanded=true]{background:var(--soft);border-color:var(--brand)}.bar i{display:block;height:16px;border-radius:4px;background:#8ba9e6}.bar.concept i{background:var(--red)}.bar b{text-align:right}
 .key{font-size:14px;color:var(--mut)}.key span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px;background:#8ba9e6}.key span:first-child{background:var(--red);margin-left:0}
 .panel{background:var(--paper);border-radius:14px;padding:16px;margin-bottom:12px}
 .st{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.st button,.go,.sub{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
@@ -45,7 +45,7 @@ details.ty.c>summary{grid-template-columns:minmax(0,1fr) auto}.ty .tag{grid-colu
 .ht{display:flex;gap:8px;margin:12px 0}.ht button,.how{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #b8c3d6;background:var(--paper);font-weight:600}.ht button[aria-pressed=true]{background:#f2b600;border-color:#f2b600;color:var(--ink);font-weight:800}
 .ask{font-size:19px;font-weight:700;line-height:1.5}.sol{background:#fff7dc;border-radius:10px;padding:12px;margin-top:10px}
 footer{color:var(--mut);font-size:14px;padding:20px 0 40px}
-@media(max-width:480px){details.c>summary{grid-template-columns:3.6em minmax(0,1fr)}.tag{grid-column:2;justify-self:start}.bar{grid-template-columns:minmax(0,1fr) 5em 2.8em}}
+@media(max-width:480px){details.c>summary{grid-template-columns:3.6em minmax(0,1fr)}.tag{grid-column:2;justify-self:start}.bar{grid-template-columns:minmax(0,1fr) 5em 3.8em}}
 @media print{header a,.st,.bars,.key,.t form,.sub{display:none!important}}
 </style>
 </head>
@@ -60,7 +60,6 @@ footer{color:var(--mut);font-size:14px;padding:20px 0 40px}
 <h2>어디에서 틀리나요?</h2>
 <p class="key"><span></span>먼저 배울 개념 <span></span>고칠 습관</p>
 <div class="bars" id="bars"></div>
-<div id="lesson"></div>
 <h2 id="listT">문제별 진단</h2>
 <div class="st" id="st" role="group" aria-label="상태로 고르기"></div>
 <div id="list"></div>
@@ -81,11 +80,14 @@ function head(){
   $('#lead').textContent='교재 '+R.batches.reduce((a,b)=>a+b.n,0)+'문제의 유형별 정답률과, 오답 '+D.cases.length+'문제의 진단과 힌트예요. 공책 문제까지 합쳐 다시 풀 문제가 '+n('todo')+'개, 스스로 고친 문제가 '+n('done')+'개, 답은 맞았지만 방법을 점검할 문제가 '+n('method')+'개예요. 풀이가 없는 '+D.skipped.length+'문제는 ‘없는 것’에 따로 모았어요.';
   $('#rec').textContent=v.length?'쌍둥이 '+D.cases.length*2+'문제 중 '+v.filter(r=>r.ok).length+'문제 성공'+(again?' · 같은 실수가 '+again+'문제에서 다시 나왔어요':''):'빨간 막대의 개념부터 읽고, 힌트로 스스로 고친 뒤 쌍둥이 2문제를 풀어 보세요.';
 }
+function lesson(t){
+  const K=D.cases.filter(k=>k.type===t.id);
+  return `<section class="panel les"><p class="rule">${e(t.rule)}</p><ul>${t.body.map(b=>`<li>${e(b)}</li>`).join('')}</ul><p><b>더 풀 유형:</b> ${e(t.more)}</p>
+<h3>아이는 이렇게 풀었어요 (${K.length}문제)</h3>${K.map(k=>`<article><h4>${e(name(k))}</h4>${photo(k)||`<ol>${k.steps.map(x=>`<li>${e(x.replace(/^!/,''))}</li>`).join('')}</ol>`}<p><b>틀린 곳</b> ${e(k.steps.filter(x=>x[0]==='!').map(x=>x.slice(1)).join(' / '))}</p><p><b>이유</b> ${e(k.why)}</p><a class="sub lk" href="#${e(k.key)}">힌트로 다시 풀기</a></article>`).join('')}</section>`;
+}
 function bars(){
   const c=D.types.map(t=>D.cases.filter(k=>k.type===t.id).length),m=Math.max(...c);
-  $('#bars').innerHTML=D.types.map((t,i)=>`<button type="button" class="bar ${t.kind}" data-t="${t.id}" aria-pressed="${type===t.id}"><span>${e(t.name)}</span><i style="width:${c[i]/m*100}%"></i><b>${c[i]}개</b></button>`).join('');
-  const t=type&&T(type);
-  $('#lesson').innerHTML=t?`<section class="panel" style="margin-top:12px"><p class="rule">${e(t.rule)}</p><ul>${t.body.map(b=>`<li>${e(b)}</li>`).join('')}</ul><p><b>더 풀 유형:</b> ${e(t.more)}</p></section>`:'';
+  $('#bars').innerHTML=D.types.map((t,i)=>`<button type="button" class="bar ${t.kind}" data-t="${t.id}" aria-expanded="${type===t.id}"><span>${e(t.name)}</span><i style="width:${c[i]/m*100}%"></i><b>${c[i]}개 <em>${type===t.id?"▲":"▼"}</em></b></button>${type===t.id?lesson(t):""}`).join('');
   $('#st').innerHTML=[['','전체'],...Object.entries(ST)].map(([k,v])=>`<button type="button" data-s="${k}" aria-pressed="${st===k}">${v}</button>`).join('');
 }
 const steps=(a,h,c)=>`<ol class="${c}"><h4>${h}</h4>${a.map(s=>s[0]==='!'?`<li class="x">${e(s.slice(1))}</li>`:`<li>${e(s)}</li>`).join('')}</ol>`;
@@ -146,7 +148,7 @@ function list(){
 const fill=d=>{if(!d.querySelector('.in'))d.insertAdjacentHTML('beforeend',body(D.cases.find(k=>k.key===d.dataset.k)))};
 function show(v){view=v;$('#types').hidden=v!=='types';$('#diag').hidden=v!=='diag';$('#miss').hidden=v!=='miss';document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(v==='types')types()}
 function jump(){const id=location.hash.slice(1);if(!id)return;if(['types','diag','miss'].includes(id))return show(id);const k=D.cases.find(x=>x.key===id);if(!k)return;type=st=grp='';show('diag');bars();list();const d=document.getElementById('q-'+id);fill(d);d.open=true;d.scrollIntoView()}
-$('#bars').onclick=x=>{const b=x.target.closest('[data-t]');if(b){type=type===b.dataset.t?'':b.dataset.t;bars();list()}};
+$('#bars').onclick=x=>{const b=x.target.closest('[data-t]');if(b){const id=b.dataset.t,y=b.getBoundingClientRect().top;type=type===id?'':id;bars();list();const n=$(`[data-t="${id}"]`);scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})}const a=x.target.closest('a.lk');if(a&&location.hash===a.getAttribute('href')){x.preventDefault();jump()}};
 $('#st').onclick=x=>{const b=x.target.closest('[data-s]');if(b){st=b.dataset.s;bars();list()}};
 $('#list').addEventListener('toggle',x=>{if(x.target.open)fill(x.target)},true);
 $('#list').addEventListener('submit',x=>{x.preventDefault();const f=x.target,k=D.cases.find(c=>c.key===f.closest('details').dataset.k),i=+f.dataset.i,v=norm(f.querySelector('input').value),t=k.twins[i];if(!v)return;

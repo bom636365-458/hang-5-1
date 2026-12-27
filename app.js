@@ -25,6 +25,7 @@
     width: 2,
     inkHidden: false,
     activePage: null,
+    clinic: null,         // clinic.json — 오답 진단이 있는 문제 키 { "페이지-문제번호": true }
     analysis: null,       // analysis.json — { "페이지-문제번호": {gradeUnit, type, difficulty, level, twin, applied} }
     dockCollapsed: false, // 하단 필기 도구를 접었는지
     printKind: null,     // null | 'current' | 'all' | 'answers' | 'selected' | 'selected-answers' — 마지막으로 만든 인쇄 문제지
@@ -685,6 +686,7 @@
       problemHeadHTML(pr) + problemBodyHTML(pr) +
       '<div class="ans-row"><button type="button" class="ans-toggle" aria-expanded="false">정답 · 풀이 보기</button>' +
       (rec ? '<button type="button" class="analysis-toggle" aria-expanded="false" aria-controls="ab-' + esc(key) + '">🧠 유형·쌍둥이·응용</button>' : '') +
+      (state.clinic && state.clinic[key] ? '<a class="clinic-link" href="clinic.html#' + esc(key) + '">🩺 오답 원인</a>' : '') +
       '<div class="answer" hidden>' + answerBlockHTML(pr) + '</div></div>' +
       analysisBoxHTML(rec, 'ab-' + key) +
       '</section>';
@@ -1562,6 +1564,14 @@
       .catch(function () { state.analysis = null; });
   }
 
+  // clinic.json(오답 클리닉)도 실패하면 '🩺 오답 원인' 링크만 표시되지 않는다
+  function loadClinic() {
+    return fetch('./clinic.json', { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('clinic.json'); return res.json(); })
+      .then(function (d) { state.clinic = {}; d.cases.forEach(function (k) { state.clinic[k.key] = true; }); })
+      .catch(function () { state.clinic = null; });
+  }
+
   function init() {
     fetch('pages.json', { cache: 'no-store' })
       .then(function (res) {
@@ -1571,7 +1581,7 @@
       .then(function (data) {
         if (!data || !Array.isArray(data.pages) || !data.pages.length) throw new Error('pages.json에 쪽이 없습니다');
         state.data = data;
-        return loadAnalysis();
+        return Promise.all([loadAnalysis(), loadClinic()]);
       })
       .then(function () {
         buildChips();
@@ -1592,6 +1602,8 @@
           var last = Number(localStorage.getItem(lastKey()));
           if (last) { var li = pageIndex(last); if (li >= 0) startIdx = li; }
         } catch (e) { /* noop */ }
+        var hashPage = pageIndex(Number(location.hash.slice(1)));   // 오답 클리닉에서 #122 꼴로 돌아올 때
+        if (hashPage >= 0) startIdx = hashPage;
         goToIndex(startIdx, { scroll: false });
         syncHeights();
         setTimeout(syncHeights, 60);

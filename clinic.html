@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오답 클리닉</title>
+<meta name="claude:search" content="초 5-1 수학 문제집의 오답을 풀이 과정으로 진단하는 학습 페이지입니다. 틀린 줄, 틀린 이유, 고칠 점, 알아야 할 개념을 보고 쌍둥이 문제 2개를 풀며 같은 실수가 반복되는지 확인합니다. 오답 노트, 오답 분석.">
+<meta name="theme-color" content="#1c54c9">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;--bg:#edf0f5;--paper:#fff;--ink:#18202c;--mut:#566277;--line:#d8dfea;--brand:#1c54c9;--soft:#e4ecff;--red:#c93a26;--redsoft:#ffece8;--ok:#0f7148;--oksoft:#e3f5ec}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.w{max-width:860px;margin:auto;padding:0 16px}
+header{background:var(--brand);color:#fff;padding:14px 0 26px}header a{color:#fff;display:inline-flex;align-items:center;min-height:44px}
+h1{font-size:32px;line-height:1.15;margin:4px 0 8px}h2{font-size:21px;margin:30px 0 10px}h3{font-size:16px;margin:20px 0 6px}p{margin:0 0 8px}
+header p{max-width:36em}.rec{background:rgba(255,255,255,.14);border-radius:10px;padding:10px 12px;margin-top:12px}
+.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;width:100%;min-height:44px;padding:4px 10px;border:1px solid transparent;border-radius:10px;background:none;text-align:left}
+.bar[aria-pressed=true]{background:var(--soft);border-color:var(--brand)}.bar i{display:block;height:16px;border-radius:4px;background:#8ba9e6}.bar.concept i{background:var(--red)}.bar b{text-align:right}
+.key{font-size:14px;color:var(--mut)}.key span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px;background:#8ba9e6}.key span:first-child{background:var(--red);margin-left:0}
+.panel{background:var(--paper);border-radius:14px;padding:16px;margin-bottom:12px}
+.st{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.st button,.go,.sub{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
+.st button[aria-pressed=true]{background:var(--ink);color:#fff}.go{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.rule{font-size:19px;font-weight:700}ul{margin:6px 0;padding-left:20px}
+details.c{background:var(--paper);border-radius:14px;margin-bottom:10px;scroll-margin-top:12px}
+details.c>summary{list-style:none;display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 16px;min-height:60px;cursor:pointer}
+summary::-webkit-details-marker{display:none}.no{font-weight:800;font-size:19px;line-height:1.2}.no small{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+.tag{font-size:13px;padding:3px 8px;border-radius:6px;background:var(--redsoft);color:var(--red);white-space:nowrap}.tag.done{background:var(--oksoft);color:var(--ok)}.tag.method{background:var(--soft);color:#143f99}
+.in{padding:0 16px 18px;border-top:1px solid var(--line)}.q{white-space:pre-line;margin-top:14px;font-size:17px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+ol{list-style:none;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px}ol li{padding:3px 0}ol h4{margin:0 0 4px;font-size:14px;color:var(--mut)}
+li.x{background:var(--redsoft);color:#8d2516;margin:0 -6px;padding:3px 6px;border-radius:6px;font-weight:700}li.x::after{content:" ← 여기서 틀렸어요";font-weight:500;font-size:13px}
+.fix{border-color:#a9d9c2}.guess{font-size:14px;color:var(--mut);margin-top:6px}
+.t{border-top:1px dashed #b8c3d6;padding:14px 0 4px;margin-top:12px}.t form{display:flex;gap:8px;margin:8px 0}.t input{flex:1;min-height:44px;border:1px solid #8d9ab0;border-radius:10px;padding:0 12px;font-size:16px;background:#fff}
+.r{border-radius:10px;padding:10px 12px;margin:0 0 8px}.r.ok{background:var(--oksoft);color:#0b5637}.r.bad{background:var(--redsoft);color:#8d2516}
+.sub{font-size:15px}footer{color:var(--mut);font-size:14px;padding:20px 0 40px}
+@media(max-width:480px){details.c>summary{grid-template-columns:3.6em minmax(0,1fr)}.tag{grid-column:2;justify-self:start}.bar{grid-template-columns:minmax(0,1fr) 5em 2.8em}}
+@media print{header a,.st,.bars,.key,.t form,.sub{display:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w"><a href="index.html">‹ 책으로 돌아가기</a>
+<h1>오답 클리닉</h1><p id="lead">불러오는 중…</p><div class="rec" id="rec" aria-live="polite"></div></div></header>
+<main class="w">
+<h2>어디에서 틀리나요?</h2>
+<p class="key"><span></span>먼저 배울 개념 <span></span>고칠 습관</p>
+<div class="bars" id="bars"></div>
+<div id="lesson"></div>
+<h2 id="listT">문제별 진단</h2>
+<div class="st" id="st" role="group" aria-label="상태로 고르기"></div>
+<div id="list"></div>
+<footer>쌍둥이 문제 기록은 이 브라우저에만 저장돼요. “추정”은 공책 풀이가 없거나 글씨가 분명하지 않은 문제예요.</footer>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),KEY='ilpum_5_1_clinic',ST={todo:'다시 풀기',done:'고쳤어요',method:'방법 점검'};
+const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let D,rec={},type='',st='';
+try{rec=JSON.parse(localStorage.getItem(KEY))||{}}catch(x){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(x){}};
+const norm=s=>{s=String(s).replace(/[xX*]/g,'×').replace(/\//g,'÷').replace(/[-–]/g,'−').trim();if(/[+−×÷]/.test(s))return s.replace(/[\s,]/g,'');return (s.match(/\d+/g)||[]).map(Number).sort((a,b)=>a-b).join(',')};
+const T=id=>D.types.find(t=>t.id===id),name=k=>k.page?k.page+'쪽 '+k.no+'번':k.no;
+function head(){
+  const n=s=>D.cases.filter(k=>k.st===s).length,v=Object.values(rec),again=v.filter(r=>r.trap).length;
+  $('#lead').textContent='오답 '+D.cases.length+'문제의 풀이를 진단했어요. 다시 풀 문제가 '+n('todo')+'개, 스스로 고친 문제가 '+n('done')+'개, 답은 맞았지만 방법을 점검할 문제가 '+n('method')+'개예요.';
+  $('#rec').textContent=v.length?'쌍둥이 '+D.cases.length*2+'문제 중 '+v.filter(r=>r.ok).length+'문제 성공'+(again?' · 같은 실수가 '+again+'문제에서 다시 나왔어요':''):'빨간 막대의 개념부터 읽고, 문제마다 쌍둥이 2문제를 풀어 보세요.';
+}
+function bars(){
+  const c=D.types.map(t=>D.cases.filter(k=>k.type===t.id).length),m=Math.max(...c);
+  $('#bars').innerHTML=D.types.map((t,i)=>`<button type="button" class="bar ${t.kind}" data-t="${t.id}" aria-pressed="${type===t.id}"><span>${e(t.name)}</span><i style="width:${c[i]/m*100}%"></i><b>${c[i]}개</b></button>`).join('');
+  const t=type&&T(type);
+  $('#lesson').innerHTML=t?`<section class="panel" style="margin-top:12px"><p class="rule">${e(t.rule)}</p><ul>${t.body.map(b=>`<li>${e(b)}</li>`).join('')}</ul><p><b>더 풀 유형:</b> ${e(t.more)}</p></section>`:'';
+  $('#st').innerHTML=[['','전체'],...Object.entries(ST)].map(([k,v])=>`<button type="button" data-s="${k}" aria-pressed="${st===k}">${v}</button>`).join('');
+}
+const steps=(a,h,c)=>`<ol class="${c}"><h4>${h}</h4>${a.map(s=>s[0]==='!'?`<li class="x">${e(s.slice(1))}</li>`:`<li>${e(s)}</li>`).join('')}</ol>`;
+function res(k,i){
+  const r=rec[k.key+'/'+i],t=k.twins[i];if(!r)return'';
+  return (r.ok?`<p class="r ok">맞았어요!${r.n>1?' '+r.n+'번 만에 해냈어요.':''}</p>`:`<p class="r bad">${r.trap?'<b>같은 실수예요.</b> '+e(t.trapmsg):'아직 아니에요. 위의 “고칠 점”을 다시 읽고 풀어 보세요.'}</p>`)+
+   (r.show?`<p><b>답 ${e(t.a.replace(/,/g,', '))}</b> · ${e(t.how)}</p>`:'<button type="button" class="sub" data-show="'+i+'">정답과 풀이 보기</button>');
+}
+function body(k){const t=T(k.type);return `<div class="in"><p class="q">${e(k.q)}</p>${k.child?`<p>처음 쓴 답 <b>${e(k.child)}</b>${k.answer?' · 정답 <b>'+e(k.answer)+'</b>':''}</p>`:''}
+<div class="two">${steps(k.steps,'아이의 풀이','')}${steps(k.fix,'바른 풀이','fix')}</div>
+<h3>왜 틀렸을까요?</h3><p>${e(k.why)}</p>${k.basis==='page'?'<p class="guess">공책 풀이 없이 답과 채점만 보고 추정했어요.</p>':''}
+<h3>이렇게 고쳐요</h3><p>${e(k.do)}</p>
+<h3>${t.kind==='concept'?'꼭 알아야 할 개념':'기억할 점'}</h3><p><b>${e(t.rule)}</b> ${e(t.body[0])}</p>
+<h3>쌍둥이 문제 2개</h3>${k.twins.map((x,i)=>`<div class="t"><p>${i+1}. ${e(x.q)}</p><form data-i="${i}"><input id="a-${e(k.key)}-${i}" aria-label="쌍둥이 ${i+1}번 답" autocomplete="off" placeholder="${/,/.test(x.a)?'답이 여러 개면 쉼표로':'답'}"><button class="go">확인</button></form><div class="res" aria-live="polite">${res(k,i)}</div></div>`).join('')}
+${k.page?`<p style="margin-top:14px"><a href="index.html#${k.page}">책에서 ${k.page}쪽 보기</a></p>`:''}</div>`}
+function list(){
+  const a=D.cases.filter(k=>(!type||k.type===type)&&(!st||k.st===st));
+  $('#listT').textContent='문제별 진단 '+a.length+'개';
+  $('#list').innerHTML=a.map(k=>`<details class="c" id="q-${e(k.key)}" data-k="${e(k.key)}"><summary><span class="no">${k.page?e(k.no)+'<small>'+k.page+'쪽'+(k.part?' '+e(k.part):'')+'</small>':'공책'}</span><span>${k.page?'':'<b>'+e(k.no)+'</b><br>'}${e(T(k.type).name)}</span><span class="tag ${k.st}">${ST[k.st]}</span></summary></details>`).join('')||'<p>이 조건에 맞는 문제가 없어요.</p>';
+}
+const fill=d=>{if(!d.querySelector('.in'))d.insertAdjacentHTML('beforeend',body(D.cases.find(k=>k.key===d.dataset.k)))};
+function jump(){const id=location.hash.slice(1);if(!id)return;const k=D.cases.find(x=>x.key===id);if(!k)return;type=st='';bars();list();const d=document.getElementById('q-'+id);fill(d);d.open=true;d.scrollIntoView()}
+$('#bars').onclick=x=>{const b=x.target.closest('[data-t]');if(b){type=type===b.dataset.t?'':b.dataset.t;bars();list()}};
+$('#st').onclick=x=>{const b=x.target.closest('[data-s]');if(b){st=b.dataset.s;bars();list()}};
+$('#list').addEventListener('toggle',x=>{if(x.target.open)fill(x.target)},true);
+$('#list').addEventListener('submit',x=>{x.preventDefault();const f=x.target,k=D.cases.find(c=>c.key===f.closest('details').dataset.k),i=+f.dataset.i,v=norm(f.querySelector('input').value),t=k.twins[i];if(!v)return;
+  const id=k.key+'/'+i,o=rec[id]||{n:0};rec[id]={n:o.ok?o.n:o.n+1,ok:v===norm(t.a),trap:!!t.trap&&v===norm(t.trap),show:!!o.show,at:Date.now()};save();f.nextElementSibling.innerHTML=res(k,i);head()});
+$('#list').addEventListener('click',x=>{const b=x.target.closest('[data-show]');if(!b)return;const k=D.cases.find(c=>c.key===b.closest('details').dataset.k),i=+b.dataset.show;rec[k.key+'/'+i].show=true;save();b.closest('.res').innerHTML=res(k,i)});
+fetch('clinic.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw r;return r.json()}).then(d=>{D=d;head();bars();list();jump();addEventListener('hashchange',jump)}).catch(()=>{$('#lead').textContent='오답 자료를 불러오지 못했어요. 새로고침해 주세요.'});
+}
+</script>
+</body></html>

@@ -146,6 +146,14 @@ python3 add_page.py ~/Downloads/사진.jpg 111 "1. 자연수의 혼합 계산" "
 - `analysis.json`을 못 읽어도 앱은 그대로 동작합니다(🧠 버튼·패널만 표시되지 않음).
 - 인쇄 문제지·정답표(`#printRoot`)에는 `.analysis-box`나 유형·쌍둥이·응용 버튼이 들어가지 않습니다(`problemBodyHTML`/`printProblemEl`은 건드리지 않음, `@media print`에서도 숨김).
 
+## 🩺 오답 클리닉 (`clinic.html` · `clinic.json`)
+
+오답 78문제(교재 61 · 공책 17)의 풀이 과정에서 처음 틀린 줄, 틀린 이유, 고칠 점, 알아야 할 개념, 쌍둥이 문제 2개를 보여 줍니다. 쌍둥이 문제에서 같은 실수가 나올 때의 답을 쓰면 "같은 실수예요"라고 알려 줍니다.
+
+- 상단 `🩺 오답 클리닉`, 텍스트 보기의 `🩺 오답 원인`에서 열립니다. 기록은 `localStorage` 키 `ilpum_5_1_clinic`에 저장됩니다.
+- 추가할 때는 `tools/build_clinic.py`에 `n(...)` 한 덩어리를 더하고 `python3 tools/build_clinic.py`를 실행합니다. 쌍둥이 답을 식으로 계산해 적어 둔 답과 다르면 저장하지 않고 멈춥니다. 교재 문제와 정답은 `pages.json`에서 가져옵니다.
+- 저장소와 사이트가 공개이므로 아이 이름과 손글씨 사진은 넣지 않습니다.
+
 ## 로컬에서 열기
 
 ```bash

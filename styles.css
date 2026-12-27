@@ -348,6 +348,14 @@ figure.vis .vis-svg { max-width: 560px; }
   font-size: 13px; font-weight: 700;
 }
 .analysis-toggle[aria-expanded="true"] { border-color: var(--brand); background: var(--brand); color: #fff; }
+.clinic-link {
+  display: inline-flex; align-items: center; margin-left: 6px;
+  border: 1.5px solid #f0b5aa; background: var(--accent-soft); color: #a32d1b;
+  border-radius: 9px; min-height: 36px; padding: 0 11px;
+  font-size: 13px; font-weight: 700; text-decoration: none;
+}
+.link-clinic { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+@media print { .clinic-link { display: none !important; } }
 .analysis-box {
   margin-top: 10px; padding: 12px 13px 13px;
   border: 1.5px solid #c6d8fa; border-radius: 12px; background: #f5f9ff;
@@ -553,6 +561,8 @@ body.pen-on .dock-pill { border-color: var(--brand); background: var(--brand-sof
   .bar-tools .seg { flex: 1 1 0; }
 }
 @media (max-width: 560px) {
+  .bar-tools .btn-ghost { padding: 0 6px; font-size: 12.5px; }
+  .bar-tools .seg { padding: 0 4px; }
   .brand-text strong { font-size: 15px; }
   .brand-mark { width: 40px; height: 40px; font-size: 13px; }
   .seg { padding: 0 9px; font-size: 13px; min-height: 38px; }

@@ -520,6 +520,13 @@ for k in C:
         k['no']=k['key'].split('-')[1]; k['page']=int(k['key'].split('-')[0])
 assert len({k['key'] for k in C})==len(C)
 C.sort(key=lambda k:(ids.index(k['type']),k['st']!='todo',k.get('page',999),int(k['no']) if k['no'].isdigit() else 0))
-json.dump(dict(updated='2026-12-27',types=TYPES,cases=C),open(ROOT+'/clinic.json','w',encoding='utf8'),ensure_ascii=False,indent=1)
+# 공책 풀이가 없는 문제(basis='page')는 원인을 추측하지 않고 '없는 것'에만 적습니다.
+MISS={'118-62':'(4)에 25가 없음','118-59':'(6, 5)가 없음','112-13':'처음에 48이 없었음'}
+SKIP=[dict(key=k['key'],page=k['page'],no=k['no'],st=k['st'],child=k['child'],miss=MISS.get(k['key'],'공책 풀이가 없음')) for k in C if k['basis']=='page']
+SKIP.append(dict(key='98-2',page=98,no='2',st='done',child='',miss='처음 답과 풀이가 없음'))
+SKIP.sort(key=lambda k:(k['page'],int(k['no'])))
+C=[k for k in C if k['basis']!='page']
+TYPES=[t for t in TYPES if any(k['type']==t['id'] for k in C)]
+json.dump(dict(updated='2026-12-27',types=TYPES,cases=C,skipped=SKIP),open(ROOT+'/clinic.json','w',encoding='utf8'),ensure_ascii=False,indent=1)
 from collections import Counter
 print(len(C),'문제 ·',2*len(C),'쌍둥이 검증 ·',Counter(k['st'] for k in C),Counter(k['type'] for k in C),'교재',sum('page' in k for k in C))

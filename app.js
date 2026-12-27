@@ -1151,6 +1151,8 @@
     var len = state.data.pages.length;
     i = Math.max(0, Math.min(len - 1, i));
     state.idx = i;
+    var lc = document.getElementById('linkClinic');   // 오답 클리닉도 보던 쪽으로 열기
+    if (lc) lc.href = 'clinic.html#p' + state.data.pages[i].page;
     state.activePage = state.data.pages[i].page;
     try { localStorage.setItem(lastKey(), String(state.activePage)); } catch (e) { /* noop */ }
     renderBook();

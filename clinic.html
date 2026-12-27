@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-photos="1" data-home="index.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -64,7 +64,7 @@ footer{color:var(--mut);font-size:14px;padding:24px 0 0}
 <script>
 {
 const $=s=>document.querySelector(s),e=s=>String(s??'').replace(/\[\[|\]\]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY='ilpum_5_1_clinic',PRIV=!!document.documentElement.dataset.photos;
+const KEY='ilpum_5_1_clinic',PRIV=!!document.documentElement.dataset.photos,HOME=document.documentElement.dataset.home;
 let D,R,PJ,AN,PH={},BK=null,C={},S={},ORD=[],rec={};
 try{rec=JSON.parse(localStorage.getItem(KEY))||{}}catch(x){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(x){}};
@@ -84,7 +84,7 @@ function hot(p){return keys(p).map(k=>{const g=BK.reg[k];return `<a class="hs ${
 function page(p){
   const P=PAGES(),i=P.indexOf(p),w=wrong(p),m=p[0]==='m',f=ORD.filter(fin).length,n=ORD.find(k=>!fin(k));
   const list=()=>keys(p).map(k=>{const c=C[k],q=m?c.no:prob(k).stem;return `<a class="row ${cls(k)}" href="#${k}"><b>${m?'':no(k)}</b><small>${e(q.length>46?q.slice(0,46)+'…':q)}</small>${c?`<span class="tag ${fin(k)?'g':''}">${fin(k)?'끝냄':'힌트'}</span>`:'<span class="tag n">맞음</span>'}</a>`}).join('');
-  return `${PRIV?'':'<a class="bk" href="index.html">‹ 책으로 돌아가기</a>'}${strip(p)}
+  return `${HOME?`<a class="bk" href="${HOME}${m?'':'#'+p}">‹ 홈페이지로 (필기·인쇄)</a>`:''}${strip(p)}
 <div class="bar"><h1>${pname(p)}</h1>${n?`<a class="bk" style="margin:0" href="#${n}">${f?'이어서':'처음부터'} 풀기: ${e(short(n))} ›</a>`:'<b>모두 끝냈어요!</b>'}</div>
 <p>${w.length?`${m||BK?'빨간 칸을':'틀린 문제를'} 누르면 힌트 창이 열려요. 이 쪽에서 틀린 문제는 ${w.length}개예요.`:'이 쪽은 모두 맞았어요.'}</p>
 ${BK&&!m?`<div class="st" role="group" aria-label="사진 고르기">${[['kid','내가 푼 책'],['note','공책 풀이'],['key','정답 책']].map(([v,n])=>`<button type="button" data-pic="${v}" aria-pressed="${v==='kid'}">${n}</button>`).join('')}</div><div class="book" id="book"><img src="img/${BK.kid[p][0]}" width="${BK.kid[p][1]}" height="${BK.kid[p][2]}" alt="${p}쪽, 내가 푼 책"><div id="hot">${hot(p)}</div></div><div id="pics"></div>`:

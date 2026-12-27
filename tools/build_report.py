@@ -2,14 +2,14 @@
 새 자료가 오면
 1) 새 쪽은 pages.json에, 오답 진단은 build_clinic.py에 넣고
 2) 아래 BATCHES에 한 줄(날짜, 이름, 쪽)을 더하고, 새 문제 번호를 T의 유형에 넣은 뒤 다시 실행합니다.
-기록에 든 쪽의 문제는 처음부터 맞은 것으로 보고, clinic.json의 오답(cases)과 풀이가 없는 오답(skipped)만 틀린 것으로 셉니다.
+기록에 든 쪽의 문제는 처음부터 맞은 것으로 보고, clinic.json의 오답(cases)만 틀린 것으로 셉니다.
 유형이 정해지지 않은 문제가 있으면 저장하지 않고 멈춥니다.
 """
 import json,os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 J=lambda f:json.load(open(f'{ROOT}/{f}',encoding='utf8'))
 BATCHES=[('2026-12-27','98~125쪽',range(98,126))]
-EXTRA={k['key']:(k['st'],k['miss']) for k in json.load(open(ROOT+'/clinic.json',encoding='utf8'))['skipped']}
+EXTRA={}
 def r(a,b): return list(range(a,b+1))
 # id, 단원, 이름, 문제 번호, 개념, 푸는 순서, 예시(문제 키, 풀이 줄), 공책 문제
 T=[

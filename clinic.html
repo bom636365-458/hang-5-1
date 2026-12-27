@@ -4,163 +4,183 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오답 클리닉</title>
-<meta name="claude:search" content="초 5-1 수학 문제집의 오답을 풀이 과정으로 진단하는 학습 페이지입니다. 틀린 줄, 틀린 이유, 고칠 점, 알아야 할 개념을 보고 쌍둥이 문제 2개를 풀며 같은 실수가 반복되는지 확인합니다. 유형별 정답률과 취약 유형, 단계별 힌트도 볼 수 있습니다. 오답 노트, 성적 분석.">
+<meta name="claude:search" content="초 5-1 수학 문제집(98~125쪽)의 틀린 문제를 책 쪽에서 바로 눌러 고치는 학습 페이지입니다. 문제마다 틀린 이유, 힌트 1·2, 알아야 할 개념, 쌍둥이 문제, 유형 문제, 조금 어려운 문제가 차례로 나옵니다. 정답률과 약한 유형은 따로 봅니다. 오답 노트.">
 <meta name="theme-color" content="#1c54c9">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:light;--bg:#edf0f5;--paper:#fff;--ink:#18202c;--mut:#566277;--line:#d8dfea;--brand:#1c54c9;--soft:#e4ecff;--red:#c93a26;--redsoft:#ffece8;--ok:#0f7148;--oksoft:#e3f5ec}
+:root{color-scheme:light;--bg:#edf0f5;--paper:#fff;--ink:#18202c;--mut:#566277;--line:#d8dfea;--brand:#1c54c9;--soft:#e4ecff;--red:#c93a26;--redsoft:#ffece8;--ok:#0f7148;--oksoft:#e3f5ec;--yel:#f2b600}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-.w{max-width:860px;margin:auto;padding:0 16px}
-header{background:var(--brand);color:#fff;padding:14px 0 26px}header a{color:#fff;display:inline-flex;align-items:center;min-height:44px}
-h1{font-size:32px;line-height:1.15;margin:4px 0 8px}h2{font-size:21px;margin:30px 0 10px}h3{font-size:16px;margin:20px 0 6px}p{margin:0 0 8px}
-header p{max-width:36em}.rec{background:rgba(255,255,255,.14);border-radius:10px;padding:10px 12px;margin-top:12px}
-.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.4em;gap:10px;align-items:center;width:100%;min-height:44px;padding:4px 10px;border:1px solid transparent;border-radius:10px;background:none;text-align:left}
-.bar em{font-style:normal;font-size:12px;color:var(--mut)}.les{margin:0 0 10px;border:1px solid var(--brand)}.les article{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.les .ph{max-width:480px}.les h4{margin:0;font-size:17px}.lk{display:inline-flex;align-items:center;text-decoration:none;color:#143f99;font-weight:700}.bar[aria-expanded=true]{background:var(--soft);border-color:var(--brand)}.bar i{display:block;height:16px;border-radius:4px;background:#8ba9e6}.bar.concept i{background:var(--red)}.bar b{text-align:right}
-.key{font-size:14px;color:var(--mut)}.key span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px;background:#8ba9e6}.key span:first-child{background:var(--red);margin-left:0}
-.panel{background:var(--paper);border-radius:14px;padding:16px;margin-bottom:12px}
-.st{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.st button,.go,.sub{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
-.st button[aria-pressed=true]{background:var(--ink);color:#fff}.go{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
-.rule{font-size:19px;font-weight:700}ul{margin:6px 0;padding-left:20px}
-details.c{background:var(--paper);border-radius:14px;margin-bottom:10px;scroll-margin-top:12px}
-details.c>summary{list-style:none;display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 16px;min-height:60px;cursor:pointer}
-summary::-webkit-details-marker{display:none}.no{font-weight:800;font-size:19px;line-height:1.2}.no small{display:block;font-size:13px;font-weight:500;color:var(--mut)}
-.tag{font-size:13px;padding:3px 8px;border-radius:6px;background:var(--redsoft);color:var(--red);white-space:nowrap}.tag.done{background:var(--oksoft);color:var(--ok)}.tag.method{background:var(--soft);color:#143f99}
-.in{padding:0 16px 18px;border-top:1px solid var(--line)}.q{white-space:pre-line;margin-top:14px;font-size:17px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-ol{list-style:none;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px}ol li{padding:3px 0}ol h4{margin:0 0 4px;font-size:14px;color:var(--mut)}
-li.x{background:var(--redsoft);color:#8d2516;margin:0 -6px;padding:3px 6px;border-radius:6px;font-weight:700}li.x::after{content:" ← 여기서 틀렸어요";font-weight:500;font-size:13px}
-.fix{border-color:#a9d9c2}.guess{font-size:14px;color:var(--mut);margin-top:6px}
-.t{border-top:1px dashed #b8c3d6;padding:14px 0 4px;margin-top:12px}.t form{display:flex;gap:8px;margin:8px 0}.t input{flex:1;min-height:44px;border:1px solid #8d9ab0;border-radius:10px;padding:0 12px;font-size:16px;background:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.w{max-width:760px;margin:auto;padding:0 16px}main{padding-bottom:40px!important}
+header{background:var(--brand);color:#fff}header .w{display:flex;align-items:center;gap:6px;min-height:56px}header a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px}
+header .hm{font-weight:800;font-size:19px;padding:0;margin-right:auto}header a[aria-current]{background:#fff;color:#143f99;font-weight:700}
+h1{font-size:28px;line-height:1.25;margin:24px 0 6px}h2{font-size:21px;line-height:1.35;margin:32px 0 10px}h3{font-size:17px;margin:20px 0 6px}p{margin:0 0 8px}ul{margin:6px 0;padding-left:20px}
+.mut{color:var(--mut);font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid #b8c3d6;background:var(--paper);font-weight:600;text-decoration:none}.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.next{background:var(--paper);border-radius:16px;padding:18px;margin:16px 0}.next .btn{width:100%;margin-top:12px;font-size:19px;min-height:56px}.next b{font-size:20px}
+.pgb{height:12px;border-radius:6px;background:#dfe5ef;overflow:hidden;margin:6px 0}.pgb i{display:block;height:100%;background:#2f9e6c}
+.row{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:60px;padding:10px 16px;background:var(--paper);border-radius:12px;margin-bottom:8px;text-decoration:none}.row b{font-size:19px}.row small{display:block;color:var(--mut);font-size:15px;line-height:1.45}
+.row.ok{background:none;border:1px solid var(--line)}.row.bad{border-left:6px solid var(--red)}.row.fin{border-left:6px solid #2f9e6c}
+.tag{font-size:14px;padding:3px 9px;border-radius:7px;background:var(--redsoft);color:#a52c1a;white-space:nowrap;font-weight:600}.tag.g{background:var(--oksoft);color:var(--ok)}.tag.n{background:none;color:var(--mut);font-weight:500}
+.bk{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;text-decoration:none;color:#143f99;font-weight:600}
+.step{background:var(--paper);border-radius:16px;padding:18px;margin:14px 0}.step>h2{margin:0 0 10px;display:flex;gap:10px;align-items:center}.step>h2 i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font:800 17px/32px sans-serif;text-align:center}
+.q{white-space:pre-line;font-size:18px}
+.ph{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;max-width:560px}.ph img{display:block;width:100%;height:auto}.ph i{position:absolute;border:3px solid var(--yel);border-radius:8px;box-shadow:0 0 0 2000px rgba(24,32,44,.36)}
+.why{background:var(--redsoft);border-radius:12px;padding:12px 14px}.why b{color:#8d2516}
+.hint{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}.hint h3{margin:0 0 4px;color:#7a5600}.hint .ask{font-size:19px;font-weight:700;line-height:1.5}
+.sol{background:#fff7dc;border-radius:10px;padding:12px 14px;margin-top:10px}.sol p{white-space:pre-line;margin:0}.sol p+p{margin-top:8px}
+.rule{font-size:20px;font-weight:700;line-height:1.45}
+.t+.t{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}.t h3{margin:0 0 6px;color:#143f99}.t form{display:flex;gap:8px;margin:10px 0}.t input{flex:1;min-height:48px;border:1px solid #8d9ab0;border-radius:10px;padding:0 12px;font-size:17px;background:#fff}
 .r{border-radius:10px;padding:10px 12px;margin:0 0 8px}.r.ok{background:var(--oksoft);color:#0b5637}.r.bad{background:var(--redsoft);color:#8d2516}
-.sub{font-size:15px}.tabs{display:flex;gap:8px;margin-top:16px}.tabs button{flex:1;max-width:220px;min-height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.6);background:none;color:#fff;font-weight:700}.tabs button[aria-pressed=true]{background:#fff;color:#143f99}
-.pg{background:var(--paper);border-radius:14px;padding:12px;margin-bottom:14px}.pg img{display:block;width:100%;height:auto;border-radius:8px}.pg p{margin:0;padding:8px 4px;border-top:1px solid var(--line)}.pg h3{margin:2px 4px 8px}.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.big div{background:var(--paper);border-radius:14px;padding:12px}.big b{display:block;font-size:28px;line-height:1.2}.big span{font-size:14px;color:var(--mut)}
-.lv{display:grid;grid-template-columns:3.6em minmax(0,1fr) 7em;gap:10px;align-items:center;padding:3px 0}.lv i{display:block;height:12px;border-radius:3px;background:var(--brand)}.lv b{font-size:14px;text-align:right}.trk{background:#dfe5ef;border-radius:3px}
-details.ty.c>summary{grid-template-columns:minmax(0,1fr) auto}.ty .tag{grid-column:auto}.ty .rt{font-size:24px;font-weight:800;line-height:1}.sb{grid-column:1/-1;display:flex;height:14px;border-radius:4px;overflow:hidden;background:#dfe5ef}.sb i{display:block}.sb .o,.lg .o.o{background:#2f9e6c}.sb .done,.lg .done.done{background:#f2b600}.sb .todo,.lg .todo.todo{background:var(--red)}
-.ty small{font-size:14px;color:var(--mut)}.tag.weak{background:var(--red);color:#fff}.tag.mid{background:#fff0c2;color:#6b4b00}.tag.good{background:var(--oksoft);color:var(--ok)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips a,.chips span{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:8px;font-weight:700;text-decoration:none;color:#0b5637;background:var(--oksoft)}.chips .done{background:#ffe08a;color:#4d3600}.chips .todo{background:var(--red);color:#fff}
-.lg span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px}.lg span:first-child{margin-left:0}
-.ph{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:10px;margin:12px 0;background:#fff}.ph img{display:block;width:100%;height:auto;max-height:520px;object-fit:fill}.ph i{position:absolute;border:3px solid #f2b600;border-radius:8px;box-shadow:0 0 0 2000px rgba(24,32,44,.4)}
-.ht{display:flex;gap:8px;margin:12px 0}.ht button,.how{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #b8c3d6;background:var(--paper);font-weight:600}.ht button[aria-pressed=true]{background:#f2b600;border-color:#f2b600;color:var(--ink);font-weight:800}
-.ask{font-size:19px;font-weight:700;line-height:1.5}.sol{background:#fff7dc;border-radius:10px;padding:12px;margin-top:10px}
-footer{color:var(--mut);font-size:14px;padding:20px 0 40px}
-@media(max-width:480px){details.c>summary{grid-template-columns:3.6em minmax(0,1fr)}.tag{grid-column:2;justify-self:start}.bar{grid-template-columns:minmax(0,1fr) 5em 3.8em}}
-@media print{header a,.st,.bars,.key,.t form,.sub{display:none!important}}
+.nav{display:grid;grid-template-columns:auto 1fr;gap:8px;margin:18px 0}
+.st{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.st button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}.st button[aria-pressed=true]{background:var(--ink);color:#fff}
+.zm{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:12px;max-height:85vh}.zm img{display:block;width:100%;height:auto;cursor:zoom-in}.zm.big img{width:230%;max-width:none;cursor:zoom-out}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sum div{background:var(--paper);border-radius:12px;padding:12px}.sum b{display:block;font-size:26px;line-height:1.2}.sum span{font-size:14px;color:var(--mut);display:block;line-height:1.4}
+details.c{background:var(--paper);border-radius:12px;margin-bottom:8px}details.c>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 16px;min-height:56px}summary::-webkit-details-marker{display:none}details.c>summary small{color:var(--mut);font-size:14px;display:block}details.c>summary strong{font-size:21px}.in{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.sb{grid-column:1/-1;display:block;height:12px;border-radius:4px;background:#f3c9c1;overflow:hidden}.sb i{display:block;height:100%;background:#2f9e6c}.sb.c2{background:#dfe5ef}.sb.c2 i{background:var(--red)}
+.links{display:flex;flex-wrap:wrap;gap:8px}.in article{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+#pn{scroll-margin-top:64px}.strip{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}.strip a{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:54px;height:52px;padding:0 8px;border-radius:10px;background:var(--paper);border:1px solid var(--line);text-decoration:none;font-weight:700;line-height:1.2}.strip a small{font-size:12px;font-weight:600;color:#a52c1a}.strip a small.g{color:var(--ok)}.strip a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}.strip a[aria-current] small{color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;margin:6px 0}.bar h1{margin:0}
+.book{position:relative;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line)}.book>img{display:block;width:100%;height:auto}
+.hs{position:absolute;display:block;border-radius:8px;border:2px solid transparent}.hs:hover{border-color:#8ba9e6}.hs.bad{border:3px solid var(--red);background:rgba(201,58,38,.05)}.hs.fin{border:3px solid #2f9e6c;background:rgba(47,158,108,.06)}.hs span{position:absolute;right:4px;bottom:4px;background:var(--red);color:#fff;font-size:13px;font-weight:700;line-height:1;padding:7px 9px;border-radius:7px}.hs.fin span{background:var(--ok)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.cards a{background:var(--paper);border:3px solid var(--red);border-radius:12px;padding:10px;text-decoration:none}.cards a.fin{border-color:#2f9e6c}.cards b{display:block;margin-bottom:6px}.cards img{display:block;width:100%;height:150px;object-fit:contain;object-position:top;background:#fff}
+#s{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;outline:0}#s .top{position:sticky;top:0;z-index:6;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px 6px 16px}.top b{font-size:19px}.top a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:#fff;color:var(--ink);font-weight:700;text-decoration:none}
+.crop{position:relative;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#fff;max-width:560px;margin-bottom:12px}.crop img{position:absolute;max-width:none;height:auto}
+.tb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}.tb button{min-height:48px;padding:4px;border-radius:10px;border:1px solid #b8c3d6;background:var(--paper);font-weight:600;font-size:16px;line-height:1.2}.tb button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);font-weight:800}
+.ph i u{position:absolute;right:6px;width:28px;height:28px;border-radius:50%;color:#fff;font:800 16px/28px sans-serif;text-align:center;text-decoration:none}.ph>u{position:absolute;left:8px;width:28px;height:28px;border-radius:50%;color:#fff;font:800 16px/28px sans-serif;text-align:center;text-decoration:none}.c1{background:#12814f}.c2{background:#c93a26}.c3{background:#1c54c9}
+.pin{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:12px 0}.pin+.pin{border-top:1px solid var(--line)}.pin>u{width:32px;height:32px;border-radius:50%;color:#fff;font:800 17px/32px sans-serif;text-align:center;text-decoration:none}.pin p{margin:0 0 4px;white-space:pre-line}.pin b{font-size:18px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.two div{border:1px solid var(--line);border-radius:10px;padding:10px}.two h3{margin:0 0 6px;font-size:15px;color:var(--mut)}.two p{margin:4px 0;padding:4px 6px;border-radius:6px;font-size:16px;line-height:1.5}.two .x{background:var(--redsoft);color:#8d2516;font-weight:700}.two .y{background:var(--oksoft);color:#0b5637}
+@media(min-width:1000px){body.open{--sw:min(50vw,720px)}#s{left:auto;width:min(50vw,720px);border-left:1px solid #b8c3d6}body.open #v,body.open header{margin-right:var(--sw)}body.open #v{max-width:none}}
+@media(max-width:999px){body.open{overflow:hidden}}
+footer{color:var(--mut);font-size:14px;padding:24px 0 0}
+@media(max-width:480px){.row{grid-template-columns:3.6em minmax(0,1fr) auto;padding:10px 12px}.step{padding:16px 14px}h1{font-size:25px}}
+@media print{header,.nav,.t form,.btn,.bk{display:none!important}}
 </style>
 </head>
 <body>
-<header><div class="w"><a href="index.html">‹ 책으로 돌아가기</a>
-<h1>오답 클리닉</h1><p id="lead">불러오는 중…</p><div class="tabs" role="group" aria-label="보기"><button type="button" data-v="types">유형별 정답률</button><button type="button" data-v="diag">진단·힌트</button><button type="button" data-v="miss">없는 것</button></div></div></header>
-<main class="w">
-<div id="types"></div>
-<div id="miss" hidden></div>
-<div id="diag" hidden>
-<div class="panel" id="rec" aria-live="polite" style="margin-top:20px"></div>
-<h2>어디에서 틀리나요?</h2>
-<p class="key"><span></span>먼저 배울 개념 <span></span>고칠 습관</p>
-<div class="bars" id="bars"></div>
-<h2 id="listT">문제별 진단</h2>
-<div class="st" id="st" role="group" aria-label="상태로 고르기"></div>
-<div id="list"></div>
-</div>
-<footer>쌍둥이 문제 기록은 이 브라우저에만 저장돼요. “추정”은 글씨가 분명하지 않은 부분이에요.</footer>
-</main>
+<header><div class="w"><a class="hm" href="#home">오답 클리닉</a><a href="#home" data-n="home">책에서 풀기</a><a href="#stats" data-n="stats">정답률</a></div></header>
+<main class="w" id="v" tabindex="-1" style="outline:0"><p style="padding-top:24px">불러오는 중…</p></main>
+<section id="s" tabindex="-1" hidden aria-label="힌트 창"></section>
 <script>
 {
-const $=s=>document.querySelector(s),KEY='ilpum_5_1_clinic',ST={todo:'다시 풀기',done:'고쳤어요',method:'방법 점검'};
-const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let D,R,PH=null,rec={},hs={},type='',st='',grp='',view='types',un=0;
+const $=s=>document.querySelector(s),e=s=>String(s??'').replace(/\[\[|\]\]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='ilpum_5_1_clinic',PRIV=!!document.documentElement.dataset.photos;
+let D,R,PJ,AN,PH={},BK=null,C={},S={},ORD=[],rec={};
 try{rec=JSON.parse(localStorage.getItem(KEY))||{}}catch(x){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(x){}};
 const norm=s=>{s=String(s).replace(/[xX*]/g,'×').replace(/\//g,'÷').replace(/[-–]/g,'−').trim();if(/[+−×÷]/.test(s))return s.replace(/[\s,]/g,'');return (s.match(/\d+/g)||[]).map(Number).sort((a,b)=>a-b).join(',')};
-const T=id=>D.types.find(t=>t.id===id),name=k=>k.page?k.page+'쪽 '+k.no+'번':k.no;
-function head(){
-  const n=s=>D.cases.filter(k=>k.st===s).length,v=Object.values(rec),again=v.filter(r=>r.trap).length;
-  $('#lead').textContent='교재 '+R.batches.reduce((a,b)=>a+b.n,0)+'문제의 유형별 정답률과, 오답 '+D.cases.length+'문제의 진단과 힌트예요. 공책 문제까지 합쳐 다시 풀 문제가 '+n('todo')+'개, 스스로 고친 문제가 '+n('done')+'개, 답은 맞았지만 방법을 점검할 문제가 '+n('method')+'개예요. 풀이가 없는 '+D.skipped.length+'문제는 ‘없는 것’에 따로 모았어요.';
-  $('#rec').textContent=v.length?'쌍둥이 '+D.cases.length*2+'문제 중 '+v.filter(r=>r.ok).length+'문제 성공'+(again?' · 같은 실수가 '+again+'문제에서 다시 나왔어요':''):'빨간 막대의 개념부터 읽고, 힌트로 스스로 고친 뒤 쌍둥이 2문제를 풀어 보세요.';
+const T=id=>D.types.find(t=>t.id===id),fin=k=>!!rec['fin/'+k],isM=k=>k[0]==='m',pageOf=k=>isM(k)?'m'+(C[k].unit-1):k.split('-')[0];
+const pname=p=>p[0]==='m'?`공책 문제 (${+p[1]+1}단원)`:p+'쪽',short=k=>isM(k)?'공책 '+C[k].no:k.replace('-','쪽 ')+'번',no=k=>isM(k)?'공책':k.split('-')[1]+'번';
+const keys=p=>p[0]==='m'?ORD.filter(k=>pageOf(k)===p):PJ.pages.find(x=>x.page===+p).problems.map(q=>p+'-'+q.no),wrong=p=>ORD.filter(k=>pageOf(k)===p);
+const prob=k=>{const [p,n]=k.split('-');return PJ.pages.find(x=>x.page===+p).problems.find(x=>x.no===n)};
+const qText=q=>[q.stem,q.expr,...(q.lines||[]),...(q.choices||[]).map((c,i)=>/^[①-⑧]/.test(c)?c:'①②③④⑤⑥⑦⑧'[i]+' '+c),...(q.items||[]).map(i=>i.label+' '+(i.text||'')),...(q.boxLines||[]),q.cards&&'수 카드 '+q.cards.join(', ')].filter(Boolean).join('\n');
+const aText=q=>q.answer||(q.items||[]).filter(i=>i.answer).map(i=>i.label+' '+i.answer).join('\n');
+const PAGES=()=>[...PJ.pages.filter(p=>p.page<111).map(p=>String(p.page)),'m0',...PJ.pages.filter(p=>p.page>110).map(p=>String(p.page)),'m1'];
+const reveal=(label,html)=>`<button type="button" class="btn" data-rv="${label}" aria-expanded="false">${label}</button><div class="sol" hidden>${html}</div>`;
+/* 1. 책 화면: 쪽을 고르고 사진 속 문제를 누른다 */
+function strip(p){return `<nav class="strip" aria-label="쪽 고르기">${[...PJ.pages.filter(x=>x.page<111).map(x=>String(x.page)),'m0',...PJ.pages.filter(x=>x.page>110).map(x=>String(x.page)),'m1'].map(q=>{const w=wrong(q),l=w.filter(k=>!fin(k)).length;return `<a href="#p${q}"${q===p?' aria-current="page"':''}>${q[0]==='m'?'공책 '+(+q[1]+1):q}<small class="${l?'':'g'}">${l?'틀림 '+l:w.length?'끝냄':'맞음'}</small></a>`}).join('')}</nav>`}
+const cls=k=>C[k]?fin(k)?'fin':'bad':'ok';
+function hot(p){return keys(p).map(k=>{const g=BK.reg[k];return `<a class="hs ${cls(k)}" data-k="${k}" href="#${k}" aria-label="${no(k)} ${C[k]?fin(k)?'끝낸 문제':'틀린 문제, 힌트 보기':'맞은 문제'}" style="left:${g[0]*100}%;top:${g[1]*100}%;width:${g[2]*100}%;height:${g[3]*100}%">${C[k]?`<span>${no(k)} ${fin(k)?'끝냄':'힌트'}</span>`:''}</a>`}).join('')}
+function page(p){
+  const P=PAGES(),i=P.indexOf(p),w=wrong(p),m=p[0]==='m',f=ORD.filter(fin).length,n=ORD.find(k=>!fin(k));
+  const list=()=>keys(p).map(k=>{const c=C[k],q=m?c.no:prob(k).stem;return `<a class="row ${cls(k)}" href="#${k}"><b>${m?'':no(k)}</b><small>${e(q.length>46?q.slice(0,46)+'…':q)}</small>${c?`<span class="tag ${fin(k)?'g':''}">${fin(k)?'끝냄':'힌트'}</span>`:'<span class="tag n">맞음</span>'}</a>`}).join('');
+  return `${PRIV?'':'<a class="bk" href="index.html">‹ 책으로 돌아가기</a>'}${strip(p)}
+<div class="bar"><h1>${pname(p)}</h1>${n?`<a class="bk" style="margin:0" href="#${n}">${f?'이어서':'처음부터'} 풀기: ${e(short(n))} ›</a>`:'<b>모두 끝냈어요!</b>'}</div>
+<p>${w.length?`${m||BK?'빨간 칸을':'틀린 문제를'} 누르면 힌트 창이 열려요. 이 쪽에서 틀린 문제는 ${w.length}개예요.`:'이 쪽은 모두 맞았어요.'}</p>
+${BK&&!m?`<div class="st" role="group" aria-label="사진 고르기">${[['kid','내가 푼 책'],['note','공책 풀이'],['key','정답 책']].map(([v,n])=>`<button type="button" data-pic="${v}" aria-pressed="${v==='kid'}">${n}</button>`).join('')}</div><div class="book" id="book"><img src="img/${BK.kid[p][0]}" width="${BK.kid[p][1]}" height="${BK.kid[p][2]}" alt="${p}쪽, 내가 푼 책"><div id="hot">${hot(p)}</div></div><div id="pics"></div>`:
+ m&&BK?`<div class="cards">${keys(p).map(k=>`<a class="${cls(k)}" data-k="${k}" href="#${k}"><b>${e(C[k].no)}</b><img src="img/${e(PH[k].f)}" alt="" loading="lazy"></a>`).join('')}</div>`:list()+(m?'':`<p><a class="bk" href="index.html#${p}">책에서 ${p}쪽 보기</a></p>`)}
+<div class="nav" style="grid-template-columns:1fr 1fr">${i?`<a class="btn" href="#p${P[i-1]}">‹ ${pname(P[i-1])}</a>`:'<span></span>'}${P[i+1]?`<a class="btn" href="#p${P[i+1]}">${pname(P[i+1])} ›</a>`:''}</div>
+<p class="mut" style="margin:0">틀린 문제 ${ORD.length}개 중 ${f}개 끝냈어요</p><div class="pgb"><i style="width:${f/ORD.length*100}%"></i></div>
+${m&&BK?`<h2>공책 전체 사진</h2><div id="pics">${pics(p)}</div>`:''}`;
 }
-function lesson(t){
-  const K=D.cases.filter(k=>k.type===t.id);
-  return `<section class="panel les"><p class="rule">${e(t.rule)}</p><ul>${t.body.map(b=>`<li>${e(b)}</li>`).join('')}</ul><p><b>더 풀 유형:</b> ${e(t.more)}</p>
-<h3>아이는 이렇게 풀었어요 (${K.length}문제)</h3>${K.map(k=>`<article><h4>${e(name(k))}</h4>${photo(k)||`<ol>${k.steps.map(x=>`<li>${e(x.replace(/^!/,''))}</li>`).join('')}</ol>`}<p><b>틀린 곳</b> ${e(k.steps.filter(x=>x[0]==='!').map(x=>x.slice(1)).join(' / '))}</p><p><b>이유</b> ${e(k.why)}</p><a class="sub lk" href="#${e(k.key)}">힌트로 다시 풀기</a></article>`).join('')}</section>`;
+const zimg=m=>`<div class="zm"><img src="img/${e(m[0])}" width="${m[1]}" height="${m[2]}" alt="사진. 누르면 크게 보여요" loading="lazy"></div>`;
+function pics(p,v){const L=p[0]==='m'?BK.mis[+p[1]]:v==='note'?BK.note[p]:[BK[v][p]];return L.length?'<p class="mut">사진을 누르면 크게 보여요.</p>'+L.map(zimg).join(''):'<p>이 쪽은 공책 풀이 사진이 없어요.</p>'}
+/* 2. 힌트 창: 힌트 1 → 힌트 2 → 왜 틀렸나(번호) → 나란히 → 개념 → 연습 */
+let tab=0;
+const steps=c=>({pre:c.steps.slice(0,Math.max(0,c.steps.findIndex(x=>x[0]==='!'))),bad:c.steps.filter(x=>x[0]==='!').map(x=>x.slice(1))});
+function photo(k,pins){const p=PH[k];if(!p)return'';const c=p.s.map(v=>v*100),pre=pins&&steps(C[k]).pre.length,z=pre?1:0;
+  return `<div class="ph"><img src="img/${e(p.f)}" width="${p.w}" height="${p.h}" alt="내가 쓴 풀이. 노란 상자가 다시 볼 곳"><i style="left:${c[0]}%;top:${c[1]}%;width:${c[2]}%;height:${c[3]}%">${pins?`<u class="c2" style="top:${p.s[1]<.08?2:-15}px">${1+z}</u><u class="c3" style="${p.s[1]+p.s[3]>.9?`top:${p.s[1]<.08?2:-15}px`:"bottom:-15px"};right:40px">${2+z}</u>`:''}</i>${pre?`<u class="c1" style="top:${Math.max(4,p.s[1]*.3*100/1)}%${p.s[1]<.16?';display:none':''}">1</u>`:''}</div>`}
+function crop(k){const g=BK&&BK.reg[k];if(!g)return'';const b=BK.kid[k.split('-')[0]];return `<div class="crop" role="img" aria-label="${e(qText(prob(k)))}" style="aspect-ratio:${(g[2]*b[1]/(g[3]*b[2])).toFixed(4)}"><img src="img/${b[0]}" alt="" style="width:${100/g[2]}%;left:${-g[0]/g[2]*100}%;top:${-g[1]/g[3]*100}%"></div>`}
+function panel(k){
+  const c=C[k],s=steps(c),h=c.hints[tab],guess=c.basis==='page'&&k!=='98-2'?'<p class="mut">공책에 풀이가 없어서, 쓴 답을 보고 짐작한 이유예요.</p>':'';
+  const nx=['힌트 2 보기','그래도 모르겠으면: 왜 틀렸나 보기','바른 풀이와 나란히 보기'][tab],next=nx?`<button type="button" class="btn" data-tab="${tab+1}" style="margin-top:10px">${nx} ›</button>`:'';
+  const pin=(n,c,t,x)=>`<div class="pin"><u class="${c}">${n}</u><div><b>${t}</b>${x}</div></div>`,z=s.pre.length?1:0;
+  const body=tab<2?`<div class="hint"><p class="ask">${e(h.q)}</p>${reveal('해결 방법 보기',`<p>${e(h.s)}</p>`)}</div>`:
+   tab===2?`${z?pin(1,'c1','여기까지 풀었어요',`<p>${s.pre.map(e).join('\n')}</p>`):''}${pin(1+z,'c2','여기서 틀렸어요',`<p>${s.bad.map(e).join('\n')}</p><p>${e(c.why)}</p>${guess}`)}${pin(2+z,'c3','이렇게 고쳐요',`<p>${c.fix.map(e).join('\n')}</p><p>${e(c.do)}</p>`)}`:
+   `<div class="two"><div><h3>내 풀이</h3>${c.steps.map(x=>`<p class="${x[0]==='!'?'x':''}">${e(x.replace(/^!/,''))}</p>`).join('')}${c.child?`<p>답: ${e(c.child)}</p>`:''}</div><div><h3>바른 풀이</h3>${c.fix.map(x=>`<p class="y">${e(x)}</p>`).join('')}${c.answer?`<p><b>답: ${e(c.answer)}</b></p>`:''}</div></div>`;
+  const pg=PH[k]&&PH[k].pg;
+  return `${PH[k]?photo(k,tab===2):c.child&&!BK?`<p>내가 처음 쓴 답: <b>${e(c.child)}</b></p>`:''}<div class="tb" role="group" aria-label="도움 고르기">${['힌트 1','힌트 2','왜 틀렸나','나란히 보기'].map((n,i)=>`<button type="button" data-tab="${i}" aria-pressed="${tab===i}">${n}</button>`).join('')}</div><div aria-live="polite">${body}</div>${next}`;
 }
-function bars(){
-  const c=D.types.map(t=>D.cases.filter(k=>k.type===t.id).length),m=Math.max(...c);
-  $('#bars').innerHTML=D.types.map((t,i)=>`<button type="button" class="bar ${t.kind}" data-t="${t.id}" aria-expanded="${type===t.id}"><span>${e(t.name)}</span><i style="width:${c[i]/m*100}%"></i><b>${c[i]}개 <em>${type===t.id?"▲":"▼"}</em></b></button>${type===t.id?lesson(t):""}`).join('');
-  $('#st').innerHTML=[['','전체'],...Object.entries(ST)].map(([k,v])=>`<button type="button" data-s="${k}" aria-pressed="${st===k}">${v}</button>`).join('');
-}
-const steps=(a,h,c)=>`<ol class="${c}"><h4>${h}</h4>${a.map(s=>s[0]==='!'?`<li class="x">${e(s.slice(1))}</li>`:`<li>${e(s)}</li>`).join('')}</ol>`;
+const free=(h,x,id)=>x?`<div class="t"><h3>${h}</h3><p class="q">${e(x.q)}</p>${reveal('정답과 풀이 보기',`<p><b>${e(x.a)}</b></p><p>${e(x.sol)}</p>`)}</div>`:'';
 function res(k,i){
   const r=rec[k.key+'/'+i],t=k.twins[i];if(!r)return'';
-  return (r.ok?`<p class="r ok">맞았어요!${r.n>1?' '+r.n+'번 만에 해냈어요.':''}</p>`:`<p class="r bad">${r.trap?'<b>같은 실수예요.</b> '+e(t.trapmsg):'아직 아니에요. 위의 “고칠 점”을 다시 읽고 풀어 보세요.'}</p>`)+
-   (r.show?`<p><b>답 ${e(t.a.replace(/,/g,', '))}</b> · ${e(t.how)}</p>`:'<button type="button" class="sub" data-show="'+i+'">정답과 풀이 보기</button>');
+  return (r.ok?`<p class="r ok">맞았어요!${r.n>1?' '+r.n+'번 만에 해냈어요.':''}</p>`:`<p class="r bad">${r.trap?'<b>아까와 같은 실수예요.</b> '+e(t.trapmsg):'아직 아니에요. 위의 개념을 다시 읽고 풀어 보세요.'}</p>`)+
+   (r.show?`<div class="sol"><p><b>답 ${e(t.a.replace(/,/g,', '))}</b></p><p>${e(t.how)}</p></div>`:`<button type="button" class="btn" data-show="${i}">정답과 풀이 보기</button>`);
 }
-function hint(k){
-  const h=hs[k.key]||(hs[k.key]={t:0,o:[]}),t=T(k.type);
-  return `<div class="ht" role="group" aria-label="힌트">${['힌트 1','힌트 2','정답'].map((n,i)=>`<button type="button" data-h="${i}" aria-pressed="${h.t===i}">${n}</button>`).join('')}</div>`+
-  (h.t<2?`<p class="ask">${e(k.hints[h.t].q)}</p><button type="button" class="how" data-how="${h.t}" aria-expanded="${!!h.o[h.t]}">${h.o[h.t]?'해결 방법 닫기':'해결 방법 보기'}</button>${h.o[h.t]?`<div class="sol">${e(k.hints[h.t].s)}</div>`:''}`:
-  `${k.answer?`<p class="ask">정답 ${e(k.answer)}</p>`:''}<div class="two">${steps(k.steps,'아이의 풀이','')}${steps(k.fix,'바른 풀이','fix')}</div>
-<h3>왜 틀렸을까요?</h3><p>${e(k.why)}</p>${''}
-<h3>이렇게 고쳐요</h3><p>${e(k.do)}</p>
-<h3>${t.kind==='concept'?'꼭 알아야 할 개념':'기억할 점'}</h3><p><b>${e(t.rule)}</b> ${e(t.body[0])}</p>`)}
-const photo=k=>{const p=PH&&PH[k.key];if(!p)return'';const c=p.s.map(v=>v*100);return `<div class="ph"><img src="img/${e(p.f)}" width="${p.w}" height="${p.h}" alt="아이가 쓴 풀이. 노란 상자가 다시 볼 곳" loading="lazy"><i style="left:${c[0]}%;top:${c[1]}%;width:${c[2]}%;height:${c[3]}%"></i></div>`};
-function body(k){return `<div class="in"><p class="q">${e(k.q)}</p>${k.child?`<p>처음 쓴 답 <b>${e(k.child)}</b></p>`:''}
-${photo(k)||(k.basis==='note'?`<ol style="margin-top:12px"><h4>아이의 풀이</h4>${k.steps.map(s=>`<li>${e(s.replace(/^!/,''))}</li>`).join('')}</ol>`:'')}
-<div class="hz">${hint(k)}</div>
-<h3>쌍둥이 문제 2개</h3>${k.twins.map((x,i)=>`<div class="t"><p>${i+1}. ${e(x.q)}</p><form data-i="${i}"><input id="a-${e(k.key)}-${i}" aria-label="쌍둥이 ${i+1}번 답" autocomplete="off" placeholder="${/,/.test(x.a)?'답이 여러 개면 쉼표로':'답'}"><button class="go">확인</button></form><div class="res" aria-live="polite">${res(k,i)}</div></div>`).join('')}
-${k.page?`<p style="margin-top:14px"><a href="index.html#${k.page}">책에서 ${k.page}쪽 보기</a></p>`:''}</div>`}
-/* ── 풀이가 없는 문제 ── */
-function miss(){
-  const S=D.skipped,G=[...new Set(S.map(k=>k.page))],im=PH&&PH.pages||{};
-  $('#miss').innerHTML=`<h2>풀이나 답이 없는 ${S.length}문제</h2><p>원인을 추측하지 않으려고 진단에서 뺐어요. 정답률에는 채점대로 들어가 있어요.${PH?' 책 사진 위 빨간 표시가 없는 자리예요.':''}</p>`+
-  G.map(g=>`<section class="pg"><h3>${g}쪽</h3>${im[g]?`<img src="img/${e(im[g].f)}" width="${im[g].w}" height="${im[g].h}" alt="${g}쪽 사진. ${e(S.filter(k=>k.page===g).map(k=>k.no+'번 '+k.miss).join(', '))}" loading="lazy">`:''}${S.filter(k=>k.page===g).map(k=>`<p><b>${e(k.no)}번</b> ${e(k.miss)} <span class="tag ${k.st}">${ST[k.st]}</span></p>`).join('')}${PH?'':`<p><a href="index.html#${g}">책에서 ${g}쪽 보기</a></p>`}</section>`).join('');
+function problem(k){
+  const c=C[k],p=pageOf(k),top=`<div class="top"><b>${e(isM(k)?'공책 '+c.no:p+'쪽 '+no(k))}</b><a href="#p${p}">✕ 닫기</a></div><div class="w" style="padding-bottom:32px">`;
+  if(!c){const q=prob(k),a=AN[k]||{},K=keys(p),nx=K[K.indexOf(k)+1];
+    return `${top}<div class="step"><p><span class="tag g">맞은 문제</span></p>${crop(k)||`<p class="q">${e(qText(q))}</p>`}${reveal('정답과 풀이 보기',`<p><b>${e(aText(q))}</b></p>${q.explain?`<p>${e(q.explain)}</p>`:''}`)}</div><div class="step"><h2>더 풀어 보기</h2>${free('유형 문제',a.twin)}${free('조금 어려운 문제',a.applied)}</div><div class="nav"><a class="btn" href="#p${p}">책으로</a>${nx?`<a class="btn" href="#${nx}">${no(nx)} ›</a>`:''}</div></div>`}
+  const t=T(c.type),g=R.types.find(x=>x.note.includes(k)||x.items.some(i=>i.k===k)),a=AN[c.rel||k]||{},n=ORD[ORD.indexOf(k)+1];
+  return `${top}${PH[k]&&PH[k].pg?'':`<section class="step"><h2>문제</h2>${crop(k)||`<p class="q" style="margin:0">${e(c.q)}</p>`}</section>`}
+<section class="step"><h2>힌트 보고 다시 풀기</h2><div id="pn">${panel(k)}</div></section>
+<section class="step"><h2>이 개념을 알아야 해요</h2><p class="rule">${e(t.rule)}</p><ul>${t.body.map(b=>`<li>${e(b)}</li>`).join('')}</ul>${g?`<h3>${e(g.name)}, 이렇게 풀어요</h3><ol style="margin:0;padding-left:22px">${g.how.map(x=>`<li>${e(x)}</li>`).join('')}</ol>`:''}</section>
+<section class="step"><h2>연습 문제</h2>${c.twins.map((x,i)=>`<div class="t"><h3>쌍둥이 문제 ${i+1}</h3><p class="q">${e(x.q)}</p><form data-i="${i}"><input id="a${i}" aria-label="쌍둥이 문제 ${i+1} 답" autocomplete="off" placeholder="${/,/.test(x.a)?'답이 여러 개면 쉼표로':'답'}"><button class="btn pri">확인</button></form><div class="res" aria-live="polite">${res(c,i)}</div></div>`).join('')}${free('유형 문제',a.twin)}${free('조금 어려운 문제',c.hard||a.applied)}</section>
+<div id="fn">${fbtn(k)}</div><div class="nav"><a class="btn" href="#p${p}">책으로</a>${n?`<a class="btn pri" href="#${n}">다음: ${e(short(n))} ›</a>`:''}</div></div>`;
 }
-/* ── 유형별 정답률 ── */
-const cnt=(I,x)=>I.filter(i=>i.s===x).length,pc=(a,b)=>b?Math.round(a/b*100):0,lvl=p=>p<60?['weak','취약']:p<80?['mid','연습 필요']:['good','튼튼'];
-const keysOf=t=>[...t.items.filter(i=>i.c).map(i=>i.k),...t.note];
-function types(){
-  const all=R.types.flatMap(t=>t.items),o=cnt(all,'o'),td=cnt(all,'todo'),L=['','기본','보통','중상','어려움','최고'],
-   S=R.types.map(t=>({...t,o:cnt(t.items,'o'),p:pc(cnt(t.items,'o'),t.items.length)})).sort((a,b)=>a.p-b.p),W=S.filter(t=>t.p<60);
-  $('#types').innerHTML=`<h2>처음에 맞힌 비율</h2><div class="big"><div><b>${pc(o,all.length)}%</b><span>${all.length}문제 중 ${o}문제</span></div><div><b>${pc(all.length-td,all.length)}%</b><span>다시 풀어 맞힌 것까지</span></div><div><b>${td}문제</b><span>교재에서 다시 풀 문제</span></div></div>
-<h2>먼저 볼 취약 유형 ${W.length}개</h2><p>${W.map(t=>`<b>${e(t.name)}</b> ${t.p}%`).join(' · ')||'60%보다 낮은 유형이 없어요.'}</p>
-<h2>유형별 정답률</h2><p class="key lg"><span class="o"></span>처음에 맞음<span class="done"></span>다시 풀어 맞음<span class="todo"></span>다시 풀기</p>
-<div class="st" role="group" aria-label="단원 고르기">${[[0,'전체'],[1,'1단원 혼합 계산'],[2,'2단원 약수와 배수']].map(([k,v])=>`<button type="button" data-u="${k}" aria-pressed="${un===k}">${v}</button>`).join('')}</div>
-${S.filter(t=>!un||t.unit===un).map(t=>{const n=t.items.length,v=lvl(t.p);return `<details class="c ty" data-ty="${t.id}"><summary><span><b>${e(t.name)}</b><br><small>${n}문제 중 ${t.o}문제 · <span class="tag ${v[0]}">${v[1]}</span></small></span><span class="rt">${t.p}%</span><span class="sb">${['o','done','todo'].map(x=>`<i class="${x}" style="width:${cnt(t.items,x)/n*100}%"></i>`).join('')}</span></summary></details>`}).join('')}
-<h2>난이도별 정답률</h2><div class="panel">${[1,2,3,4,5].map(l=>{const I=all.filter(i=>i.l===l),a=cnt(I,'o');return I.length?`<div class="lv"><span>${L[l]}</span><span class="trk"><i style="width:${pc(a,I.length)}%"></i></span><b>${pc(a,I.length)}% (${a}/${I.length})</b></div>`:''}).join('')}</div>
-<h2>자료를 더한 기록</h2><div class="panel">${R.batches.map(b=>`<div class="lv" style="grid-template-columns:minmax(0,1fr) auto"><span>${e(b.date)} · ${e(b.name)} · ${b.n}문제</span><b>${pc(b.ok,b.n)}%</b></div>`).join('')}<p class="guess">새 자료를 더하면 여기에 한 줄씩 쌓이고 위의 정답률이 함께 바뀌어요.</p></div>`;
+const fbtn=k=>`<button type="button" class="btn ${fin(k)?'':'pri'}" data-fin style="width:100%;min-height:56px" aria-pressed="${fin(k)}">${fin(k)?'✓ 끝낸 문제예요 (누르면 취소)':'이 문제 끝냈어요'}</button>`;
+/* 4. 정답률 */
+const pc=(a,b)=>b?Math.round(a/b*100):0,link=k=>`<a class="btn" href="#${k}">${e(short(k))}</a>`;
+function stats(){
+  const all=R.types.flatMap(t=>t.items),o=I=>I.filter(i=>i.s==='o').length,td=all.filter(i=>i.s==='todo').length,LV=['','기본','보통','중상','어려움','최고'];
+  const Ty=R.types.map(t=>({...t,o:o(t.items),p:pc(o(t.items),t.items.length)})).sort((a,b)=>a.p-b.p),M=D.types.map(t=>({...t,k:ORD.filter(k=>C[k].type===t.id)})).sort((a,b)=>b.k.length-a.k.length);
+  return `<h1>정답률</h1><p>교재 ${all.length}문제를 채점한 결과예요.</p><div class="sum"><div><b>${pc(o(all),all.length)}%</b><span>처음에 맞힌 문제 ${o(all)}개</span></div><div><b>${pc(all.length-td,all.length)}%</b><span>다시 풀어 맞힌 것까지</span></div><div><b>${td}개</b><span>아직 다시 풀 문제</span></div></div>
+<h2>약한 유형부터</h2><p class="mut">누르면 이 유형의 틀린 문제와 개념이 나와요.</p>${Ty.map(t=>`<details class="c" data-ty="${t.id}"><summary><span><b>${e(t.name)}</b><small>${t.items.length}문제 중 ${t.o}문제 맞음</small></span><strong>${t.p}%</strong><span class="sb"><i style="width:${t.p}%"></i></span></summary></details>`).join('')}
+<h2>자주 하는 실수</h2><p class="mut">누르면 내가 푼 사진과 이유가 나와요.</p>${M.map(t=>`<details class="c" data-mi="${t.id}"><summary><span><b>${e(t.name)}</b></span><strong>${t.k.length}개</strong><span class="sb c2"><i style="width:${t.k.length/M[0].k.length*100}%"></i></span></summary></details>`).join('')}
+<h2>난이도별</h2>${[1,2,3,4,5].map(l=>{const I=all.filter(i=>i.l===l);return I.length?`<p style="margin:0">${LV[l]} <b>${pc(o(I),I.length)}%</b> <span class="mut">${I.length}문제 중 ${o(I)}문제</span></p><span class="sb"><i style="width:${pc(o(I),I.length)}%"></i></span>`:''}).join('')}
+<h2>더한 자료</h2>${R.batches.map(b=>`<p>${e(b.date)} · ${e(b.name)} · ${b.n}문제 · ${pc(b.ok,b.n)}%</p>`).join('')}`;
 }
-function tyBody(t){
-  const K=keysOf(t).map(k=>D.cases.find(c=>c.key===k)).filter(Boolean),m={};K.forEach(k=>m[k.type]=(m[k.type]||0)+1);
-  const c=Object.entries(m).sort((a,b)=>b[1]-a[1]),tr=K.flatMap(k=>[0,1].map(i=>rec[k.key+'/'+i])).filter(Boolean);
-  return `<div class="in"><h3>문제 번호</h3><div class="chips">${t.items.map(i=>i.c?`<a class="${i.s}" href="#${i.c===2?"miss":e(i.k)}" title="${e(i.t)}">${e(i.n)}</a>`:`<span class="${i.s}" title="${e(i.t)}">${e(i.n)}</span>`).join('')}</div>${t.items.some(i=>i.c)?'<p class="guess">번호를 누르면 힌트로, 풀이가 없는 문제는 ‘없는 것’으로 이동해요.</p>':''}${t.items.filter(i=>i.m).map(i=>`<p class="guess">${e(i.n)}번: ${e(i.m)}</p>`).join('')}
-<h3>알아야 할 개념</h3><ul>${t.know.map(x=>`<li>${e(x)}</li>`).join('')}</ul>
-<h3>푸는 순서</h3><p>${t.how.map((x,i)=>`${i+1}. ${e(x)}`).join('<br>')}</p>
-<h3>풀이 예시 (${e(t.ex.k.replace('-','쪽 '))}번)</h3><p><b>${e(t.ex.q)}</b></p>${steps(t.ex.s,'풀이 과정','fix')}
-${c.length?`<h3>여기서 나온 실수</h3><ul>${c.map(([a,n])=>`<li>${e(T(a).name)} ${n}번. ${e(T(a).rule)}</li>`).join('')}</ul>`:`<p style="margin-top:14px">${t.items.some(i=>i.s!=='o')?'틀린 문제의 공책 풀이가 없어 실수 원인은 정리하지 않았어요.':'이 유형은 틀린 문제가 없어요.'}</p>`}
-${K.length?`<p>쌍둥이 연습: ${tr.length?`푼 ${tr.length}문제 중 ${tr.filter(r=>r.ok).length}문제 성공`:'아직 풀지 않았어요'}</p><button type="button" class="go" data-grp="${t.id}">이 유형 오답 ${K.length}개 풀어 보기</button>`:''}</div>`;
+function openStat(d){
+  if(d.querySelector('.in'))return;let h='';
+  if(d.dataset.ty){const t=R.types.find(x=>x.id===d.dataset.ty),K=ORD.filter(k=>t.note.includes(k)||t.items.some(i=>i.k===k&&i.s!=='o'));
+    h=`<h3>${K.length?'틀린 문제 풀러 가기':'틀린 문제가 없어요'}</h3><div class="links">${K.map(link).join('')}</div><h3>알아야 할 개념</h3><ul>${t.know.map(x=>`<li>${e(x)}</li>`).join('')}</ul><h3>푸는 순서</h3><ol style="margin:0;padding-left:22px">${t.how.map(x=>`<li>${e(x)}</li>`).join('')}</ol>`}
+  else{const t=T(d.dataset.mi);h=`<p class="rule" style="margin-top:12px">${e(t.rule)}</p><ul>${t.body.map(x=>`<li>${e(x)}</li>`).join('')}</ul>${ORD.filter(k=>C[k].type===t.id).map(k=>`<article><h3 style="margin-top:0">${e(short(k))}</h3>${photo(k)}<p>${e(C[k].why)}</p><a class="btn" href="#${k}">이 문제 풀기</a></article>`).join('')}`}
+  d.insertAdjacentHTML('beforeend',`<div class="in">${h}</div>`);
 }
-function list(){
-  const G=grp&&R.types.find(t=>t.id===grp),g=G&&keysOf(G),a=D.cases.filter(k=>(!g||g.includes(k.key))&&(!type||k.type===type)&&(!st||k.st===st));
-  $('#listT').textContent=(G?G.name+' · ':'')+'문제별 진단 '+a.length+'개';$('#listT').insertAdjacentHTML('beforeend',G?' <button type="button" class="sub" data-all>모든 유형 보기</button>':'');
-  $('#list').innerHTML=a.map(k=>`<details class="c" id="q-${e(k.key)}" data-k="${e(k.key)}"><summary><span class="no">${k.page?e(k.no)+'<small>'+k.page+'쪽'+(k.part?' '+e(k.part):'')+'</small>':'공책'}</span><span>${k.page?'':'<b>'+e(k.no)+'</b><br>'}${e(T(k.type).name)}</span><span class="tag ${k.st}">${ST[k.st]}</span></summary></details>`).join('')||'<p>이 조건에 맞는 문제가 없어요.</p>';
+/* 화면 바꾸기 */
+let cur='',vp='',LAST='ilpum_5_1_page';
+function go(){
+  let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(x){}
+  const isQ=C[id]||/^\d+-\d+$/.test(id)&&PJ.pages.some(p=>p.page===+id.split('-')[0]&&p.problems.some(q=>q.no===id.split('-')[1]));
+  let v=id==='stats'?'stats':isQ?pageOf(id):id[0]==='p'&&PAGES().includes(id.slice(1))?id.slice(1):'';
+  if(!v){try{v=localStorage.getItem(LAST)}catch(x){}if(!PAGES().includes(v))v='98'}
+  let mid=0;const S=$('#s'),was=cur,keep=isQ&&vp==='stats';if(!keep&&v!==vp){vp=v;$('#v').innerHTML=(v==='stats'?stats():page(v))+'<footer>푼 기록은 이 브라우저에만 저장돼요.</footer>';scrollTo(0,0);mid=1;
+    if(v!=='stats')try{localStorage.setItem(LAST,v)}catch(x){}}
+  document.querySelectorAll('[data-n]').forEach(a=>(vp==='stats')===(a.dataset.n==='stats')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  cur=isQ?id:'';document.body.classList.toggle('open',!!isQ);S.hidden=!isQ;const a=mid&&$('.strip [aria-current]');if(a)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2;$('#v').inert=!!isQ&&innerWidth<1000;
+  if(isQ){tab=0;S.innerHTML=problem(id);S.scrollTop=0;S.focus({preventScroll:true})}else{S.innerHTML='';const h=was&&document.querySelector(`#v [data-k="${was}"]`);if(h)h.focus({preventScroll:true})}
 }
-const fill=d=>{if(!d.querySelector('.in'))d.insertAdjacentHTML('beforeend',body(D.cases.find(k=>k.key===d.dataset.k)))};
-function show(v){view=v;$('#types').hidden=v!=='types';$('#diag').hidden=v!=='diag';$('#miss').hidden=v!=='miss';document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(v==='types')types()}
-function jump(){const id=location.hash.slice(1);if(!id)return;if(['types','diag','miss'].includes(id))return show(id);const k=D.cases.find(x=>x.key===id);if(!k)return;type=st=grp='';show('diag');bars();list();const d=document.getElementById('q-'+id);fill(d);d.open=true;d.scrollIntoView()}
-$('#bars').onclick=x=>{const b=x.target.closest('[data-t]');if(b){const id=b.dataset.t,y=b.getBoundingClientRect().top;type=type===id?'':id;bars();list();const n=$(`[data-t="${id}"]`);scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})}const a=x.target.closest('a.lk');if(a&&location.hash===a.getAttribute('href')){x.preventDefault();jump()}};
-$('#st').onclick=x=>{const b=x.target.closest('[data-s]');if(b){st=b.dataset.s;bars();list()}};
-$('#list').addEventListener('toggle',x=>{if(x.target.open)fill(x.target)},true);
-$('#list').addEventListener('submit',x=>{x.preventDefault();const f=x.target,k=D.cases.find(c=>c.key===f.closest('details').dataset.k),i=+f.dataset.i,v=norm(f.querySelector('input').value),t=k.twins[i];if(!v)return;
-  const id=k.key+'/'+i,o=rec[id]||{n:0};rec[id]={n:o.ok?o.n:o.n+1,ok:v===norm(t.a),trap:!!t.trap&&v===norm(t.trap),show:!!o.show,at:Date.now()};save();f.nextElementSibling.innerHTML=res(k,i);head()});
-$('#list').addEventListener('click',x=>{const b=x.target.closest('[data-show]');if(!b)return;const k=D.cases.find(c=>c.key===b.closest('details').dataset.k),i=+b.dataset.show;rec[k.key+'/'+i].show=true;save();b.closest('.res').innerHTML=res(k,i)});
-document.querySelector('.tabs').onclick=x=>{const b=x.target.closest('[data-v]');if(b){show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){}}};
-$('#types').onclick=x=>{const u=x.target.closest('[data-u]'),g=x.target.closest('[data-grp]'),a=x.target.closest('.chips a');if(u){un=+u.dataset.u;types()}if(g){grp=g.dataset.grp;type=st='';bars();list();show('diag');$('#listT').scrollIntoView()}if(a&&location.hash===a.getAttribute('href')){x.preventDefault();jump()}};
-$('#types').addEventListener('toggle',x=>{const d=x.target;if(d.open&&!d.querySelector('.in'))d.insertAdjacentHTML('beforeend',tyBody(R.types.find(t=>t.id===d.dataset.ty)))},true);
-$('#listT').onclick=x=>{if(x.target.closest('[data-all]')){grp='';list()}};
-$('#list').addEventListener('click',x=>{const b=x.target.closest('[data-h],[data-how]');if(!b)return;const k=D.cases.find(c=>c.key===b.closest('details').dataset.k),h=hs[k.key],z=b.closest('.hz');let q;if(b.dataset.h){h.t=+b.dataset.h;q=`[data-h="${h.t}"]`}else{const i=+b.dataset.how;h.o[i]=!h.o[i];q='[data-how]'}z.innerHTML=hint(k);z.querySelector(q).focus()});
+function sync(){if(vp==='stats')return;const y=scrollY,b=$('.strip'),x=b.scrollLeft;$('#v').innerHTML=page(vp)+'<footer>푼 기록은 이 브라우저에만 저장돼요.</footer>';$('.strip').scrollLeft=x;scrollTo(0,y)}
+addEventListener('keydown',x=>{if(x.key==='Escape'&&cur)location.hash='p'+pageOf(cur)});
+$('#v').addEventListener('toggle',x=>{if(x.target.open&&x.target.matches('details.c'))openStat(x.target)},true);
+$('#s').addEventListener('submit',x=>{x.preventDefault();const f=x.target,c=C[cur],i=+f.dataset.i,v=norm(f.querySelector('input').value),t=c.twins[i];if(!v)return;
+  const id=c.key+'/'+i,o=rec[id]||{n:0};rec[id]={n:o.ok?o.n:o.n+1,ok:v===norm(t.a),trap:!!t.trap&&v===norm(t.trap),show:!!o.show,at:Date.now()};save();f.nextElementSibling.innerHTML=res(c,i)});
+document.addEventListener('click',x=>{
+  const b=x.target.closest('button,.zm');if(!b)return;
+  if(b.dataset.rv){const s=b.nextElementSibling;s.hidden=!s.hidden;b.setAttribute('aria-expanded',!s.hidden);b.textContent=s.hidden?b.dataset.rv:b.dataset.rv.replace(/보기$/,'닫기')}
+  else if(b.dataset.tab){tab=+b.dataset.tab;$('#pn').innerHTML=panel(cur);const q=$(`#pn .tb [data-tab="${tab}"]`);q.focus({preventScroll:true});if(!b.closest('.tb')||q.getBoundingClientRect().top<60)$('#pn').scrollIntoView({block:'start'})}
+  else if(b.dataset.show){rec[cur+'/'+b.dataset.show].show=true;save();b.closest('.res').innerHTML=res(C[cur],+b.dataset.show)}
+  else if('fin' in b.dataset){if(fin(cur))delete rec['fin/'+cur];else rec['fin/'+cur]=Date.now();save();$('#fn').innerHTML=fbtn(cur);$('[data-fin]').focus({preventScroll:true});sync()}
+  else if(b.dataset.pic){const v=b.dataset.pic;document.querySelectorAll('[data-pic]').forEach(q=>q.setAttribute('aria-pressed',q===b));$('#book').hidden=v!=='kid';$('#pics').innerHTML=v==='kid'?'':pics(vp,v)}
+  else if(b.classList.contains('zm')){const r=b.getBoundingClientRect(),fx=(x.clientX-r.left)/r.width;b.classList.toggle('big');if(b.classList.contains('big'))b.scrollLeft=b.scrollWidth*fx-r.width/2}
+});
 const get=f=>fetch(f,{cache:'no-store'}).then(r=>{if(!r.ok)throw r;return r.json()});
-Promise.all([get('clinic.json'),get('report.json'),document.documentElement.dataset.photos?get('photos.json').catch(()=>null):null]).then(([d,q,p])=>{D=d;R=q;PH=p;head();bars();list();miss();show('types');jump();addEventListener('hashchange',jump)}).catch(()=>{$('#lead').textContent='오답 자료를 불러오지 못했어요. 새로고침해 주세요.'});
+Promise.all([get('clinic.json'),get('report.json'),get('pages.json'),get('analysis.json'),PRIV?get('photos.json').catch(()=>({})):{},PRIV?get('book.json').catch(()=>null):null]).then(a=>{
+  [D,R,PJ,AN,PH,BK]=a;D.cases.forEach(c=>C[c.key]=c);
+  const n=k=>isM(k)?[C[k].unit===1?110.5:999,C[k].ord]:k.split('-').map(Number);
+  ORD=Object.keys(C).sort((a,b)=>{const x=n(a),y=n(b);return x[0]-y[0]||x[1]-y[1]});
+  go();addEventListener('hashchange',go);
+}).catch(x=>{console.error(x);$('#v').innerHTML='<p style="padding-top:24px">자료를 불러오지 못했어요. 새로고침해 주세요.</p>'});
 }
 </script>
 </body></html>

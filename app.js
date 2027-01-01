@@ -552,6 +552,28 @@
     return svgWrap(W, H, out.join(''), v.alt);
   }
 
+  // 삼각형 모양의 길을 세 사람이 걷는 그림 (p129 150번: ㉠=갑, ㉡=을, ㉢=병 · 변 95m·85m·120m) — 정답은 그리지 않는다
+  function svgWalkTriangle(v) {
+    var W = 520, H = 300;
+    var A = [282, 40], B = [80, 240], C = [440, 240];
+    var out = [];
+    // 변 바깥쪽으로 부푸는 점선 길 (왼쪽 · 오른쪽 · 아래)
+    out.push('<path d="M ' + B[0] + ' ' + B[1] + ' Q 156 114 ' + A[0] + ' ' + A[1] + '" fill="none" stroke="#1f2937" stroke-width="1.8" stroke-dasharray="5 6"/>');
+    out.push('<path d="M ' + A[0] + ' ' + A[1] + ' Q 389 118 ' + C[0] + ' ' + C[1] + '" fill="none" stroke="#1f2937" stroke-width="1.8" stroke-dasharray="5 6"/>');
+    out.push('<path d="M ' + B[0] + ' ' + B[1] + ' Q 260 284 ' + C[0] + ' ' + C[1] + '" fill="none" stroke="#1f2937" stroke-width="1.8" stroke-dasharray="5 6"/>');
+    out.push('<polygon points="' + A[0] + ',' + A[1] + ' ' + B[0] + ',' + B[1] + ' ' + C[0] + ',' + C[1] + '" fill="#ffffff" stroke="#1f2937" stroke-width="2.8" stroke-linejoin="round"/>');
+    out.push(svgCircleChar(A[0], 20, 15, String(v.a || '㉠')));
+    out.push(svgCircleChar(60, B[1], 15, String(v.b || '㉡')));
+    out.push(svgCircleChar(462, C[1], 15, String(v.c || '㉢')));
+    if (v.walkerA) out.push(svgText(282, 84, String(v.walkerA), 22, { weight: 700 }));
+    if (v.walkerB) out.push(svgText(142, 218, String(v.walkerB), 22, { weight: 700 }));
+    if (v.walkerC) out.push(svgText(380, 218, String(v.walkerC), 22, { weight: 700 }));
+    out.push(svgText(150, 110, String(v.aSide || '95m'), 22, { halo: true }));
+    out.push(svgText(394, 114, String(v.bSide || '85m'), 22, { halo: true }));
+    out.push(svgText(260, 282, String(v.cSide || '120m'), 22, { halo: true }));
+    return svgWrap(W, H, out.join(''), v.alt);
+  }
+
   function visualHTML(pr) {
     var v = pr.visual;
     var fallback = pr.diagram ? '<p class="p-diagram"><b>그림</b> ' + esc(pr.diagram) + '</p>' : '';
@@ -565,10 +587,11 @@
       case 'step-arrows': svg = svgStepArrows(v); break;
       case 'match-cards': svg = svgMatchCards(v); break;
       case 'venn-two': svg = svgVennTwo(v); break;
+      case 'walk-triangle': svg = svgWalkTriangle(v); break;
       default: svg = ''; break;
     }
     if (!svg) return fallback;
-    var fig = '<figure class="vis">' + svg + '</figure>';
+    var fig = '<figure class="vis' + (v.type === 'walk-triangle' ? ' vis-tri' : '') + '">' + svg + '</figure>';
     if (v.title) return bokiBoxHTML(v.title, fig);
     return fig;
   }

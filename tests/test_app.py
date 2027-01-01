@@ -43,7 +43,7 @@ async def main():
         await page.goto(URL)
         await page.wait_for_selector(".chip")
         await page.wait_for_function("() => document.querySelector('.page-img') && document.querySelector('.page-img').complete && document.querySelector('.page-img').naturalWidth > 0")
-        check("desktop: 28 chips", await page.locator(".chip").count() == 28, await page.locator(".chip").count())
+        check("desktop: 32 chips", await page.locator(".chip").count() == 32, await page.locator(".chip").count())
         check("desktop: starts at page 98", (await page.locator(".sheet-label b").first.text_content()) == "98쪽")
         check("desktop: section bar", "혼합 계산의 순서" in (await page.locator("#sectionName").text_content()), await page.locator("#sectionName").text_content())
         check("desktop: 1 sheet visible", await page.locator(".sheet").count() == 1)
@@ -60,14 +60,14 @@ async def main():
         await page.locator("#prevBtn").click()
         check("prev x2 -> 103", (await page.locator(".sheet-label b").first.text_content()) == "103쪽")
         # jump input
-        await page.fill("#jumpInput", "125")
+        await page.fill("#jumpInput", "129")
         await page.locator("#jumpForm button").click()
-        check("jump 125 -> 125 (last page)", (await page.locator(".sheet-label b").first.text_content()) == "125쪽")
+        check("jump 129 -> 129 (last page)", (await page.locator(".sheet-label b").first.text_content()) == "129쪽")
         check("desktop: next disabled at last page", await page.locator("#nextBtn").is_disabled())
-        await page.fill("#jumpInput", "126")
+        await page.fill("#jumpInput", "130")
         await page.locator("#jumpForm button").click()
         await page.wait_for_timeout(200)
-        check("jump 126 -> toast and stay", (await page.locator(".sheet-label b").first.text_content()) == "125쪽" and "아직 없어요" in (await page.locator("#toast").text_content()), await page.locator("#toast").text_content())
+        check("jump 130 -> toast and stay", (await page.locator(".sheet-label b").first.text_content()) == "129쪽" and "아직 없어요" in (await page.locator("#toast").text_content()), await page.locator("#toast").text_content())
         await page.fill("#jumpInput", "111")
         await page.locator("#jumpForm button").click()
         await page.wait_for_timeout(250)
@@ -156,7 +156,7 @@ async def main():
 
         # ── 새 쪽: 111~115쪽 (2. 약수와 배수 · 1. 배수 / 2. 공배수와 최소공배수, 1~40번) ──
         newdata = await page.evaluate("""async () => { const d = await (await fetch('pages.json', {cache:'no-store'})).json(); const g = n => d.pages.find(p => p.page === n); return { order: d.pages.map(p => p.page), pages: [111,112,113,114,115].map(n => { const p = g(n); return p ? { page: p.page, unit: p.unit, sections: p.sections, file: p.file, nos: p.problems.map(x => x.no), kinds: p.problems.map(x => x.kind) } : null; }) }; }""")
-        check("new 111~115: pages in order 98~125 (28 pages, contiguous)", newdata["order"] == list(range(98, 126)), newdata["order"])
+        check("new 111~115: pages in order 98~129 (32 pages, contiguous)", newdata["order"] == list(range(98, 130)), newdata["order"])
         check("new 111~115: unit 2. 약수와 배수, 8 problems each (1~40)",
               all(p and p["unit"] == "2. 약수와 배수" and len(p["nos"]) == 8 for p in newdata["pages"])
               and [n for p in newdata["pages"] for n in p["nos"]] == [str(i) for i in range(1, 41)],
@@ -258,7 +258,7 @@ async def main():
 
         # ── 새 쪽: 121~125쪽 (5. 공약수와 최대공약수 / 6. 세 수의 최대공약수와 최소공배수, 81~119번) ──
         newdata2 = await page.evaluate("""async () => { const d = await (await fetch('pages.json', {cache:'no-store'})).json(); const g = n => d.pages.find(p => p.page === n); return { order: d.pages.map(p => p.page), pages: [121,122,123,124,125].map(n => { const p = g(n); return p ? { page: p.page, unit: p.unit, sections: p.sections, file: p.file, nos: p.problems.map(x => x.no) } : null; }) }; }""")
-        check("new 121~125: pages in order 98~125 (28 pages, contiguous)", newdata2["order"] == list(range(98, 126)), newdata2["order"])
+        check("new 121~125: pages in order 98~129 (32 pages, contiguous)", newdata2["order"] == list(range(98, 130)), newdata2["order"])
         check("new 121~125: unit 2. 약수와 배수, 8/8/7/8/8 problems (81~119)",
               all(p and p["unit"] == "2. 약수와 배수" for p in newdata2["pages"]) and [len(p["nos"]) for p in newdata2["pages"]] == [8, 8, 7, 8, 8]
               and [n for p in newdata2["pages"] for n in p["nos"]] == [str(i) for i in range(81, 120)],
@@ -387,12 +387,132 @@ async def main():
         await p125_119.locator(".ans-toggle").click()
         check("text 125-119: answer 2520", "2520" in (await p125_119.locator(".answer .ans-main").text_content()))
         await page.screenshot(path=os.path.join(SHOTS, "desktop_14_text_125.png"))
+
+        # ── 새 쪽: 126~129쪽 (7. 공배수의 활용 1 / 8. 공배수의 활용 2, 120~151번) ──
+        newdata3 = await page.evaluate("""async () => { const d = await (await fetch('pages.json', {cache:'no-store'})).json(); const g = n => d.pages.find(p => p.page === n); return { order: d.pages.map(p => p.page), total: d.pages.reduce((s, p) => s + p.problems.length, 0), pages: [126,127,128,129].map(n => { const p = g(n); return p ? { page: p.page, unit: p.unit, sections: p.sections, file: p.file, nos: p.problems.map(x => x.no) } : null; }) }; }""")
+        check("new 126~129: pages in order 98~129 (32 pages, contiguous, 244 problems)",
+              newdata3["order"] == list(range(98, 130)) and newdata3["total"] == 244, (newdata3["order"][-5:], newdata3["total"]))
+        check("new 126~129: unit 2. 약수와 배수, 8 problems each (120~151)",
+              all(p and p["unit"] == "2. 약수와 배수" and p["file"] == "pages/p%d.jpg" % p["page"] for p in newdata3["pages"])
+              and [n for p in newdata3["pages"] for n in p["nos"]] == [str(i) for i in range(120, 152)],
+              [(p and p["page"], p and len(p["nos"])) for p in newdata3["pages"]])
+        check("new 126~129: sections 126·127=7. 공배수의 활용 1, 128·129=8. 공배수의 활용 2",
+              newdata3["pages"][0]["sections"] == ["7. 공배수의 활용 1"] and newdata3["pages"][1]["sections"] == ["7. 공배수의 활용 1"]
+              and newdata3["pages"][2]["sections"] == ["8. 공배수의 활용 2"] and newdata3["pages"][3]["sections"] == ["8. 공배수의 활용 2"],
+              [p["sections"] for p in newdata3["pages"]])
+        # 126쪽: 이미지 보기
+        await page.locator("#modeImage").click(); await page.wait_for_selector(".page-img")
+        await page.locator(".chip", has_text="126").click()
+        await page.wait_for_function("() => document.querySelector('.sheet[data-page=\"126\"] .page-img') && document.querySelector('.sheet[data-page=\"126\"] .page-img').complete && document.querySelector('.sheet[data-page=\"126\"] .page-img').naturalWidth > 0")
+        dims126 = await page.evaluate("() => { const i = document.querySelector('.sheet[data-page=\"126\"] .page-img'); return [i.naturalWidth, i.naturalHeight]; }")
+        check("image 126: new photo loads 600px wide", dims126[0] == 600 and 800 < dims126[1] < 900, dims126)
+        check("image 126: section bar 7. 공배수의 활용 1", "공배수의 활용 1" in (await page.locator("#sectionName").text_content()), await page.locator("#sectionName").text_content())
+        check("image 126: ink canvas present", await page.locator(".sheet[data-page=\"126\"] canvas.ink").count() == 1)
+        await page.screenshot(path=os.path.join(SHOTS, "desktop_20_image_126.png"))
+        # 126쪽: 텍스트 보기
+        await page.locator("#modeText").click(); await page.wait_for_selector(".text-sheet")
+        await page.wait_for_timeout(150)
+        check("text 126: 8 problems (120~127), section 7. 공배수의 활용 1", await page.locator(".text-sheet .problem").count() == 8 and "공배수의 활용 1" in (await page.locator("#sectionName").text_content()), await page.locator("#sectionName").text_content())
+        p126_120 = page.locator('.text-sheet .problem[data-key="126-120"]')
+        await p126_120.locator(".ans-toggle").click()
+        check("text 126-120: answer 14, 28, 35, 42, 56, 70, 84, 98", "14, 28, 35, 42, 56, 70, 84, 98" in (await p126_120.locator(".answer .ans-main").text_content()))
+        p126_121 = page.locator('.text-sheet .problem[data-key="126-121"]')
+        await p126_121.locator(".ans-toggle").click()
+        check("text 126-121: answer 100개", "100개" in (await p126_121.locator(".answer .ans-main").text_content()))
+        p126_122 = page.locator('.text-sheet .problem[data-key="126-122"]')
+        check("text 126-122: condition box 2 lines + ㉠ badge in stem",
+              await p126_122.locator(".p-box p").count() == 2 and await p126_122.locator(".p-stem .ci").count() == 1
+              and "8의 배수" in (await p126_122.locator(".p-box").text_content()) and "12는" in (await p126_122.locator(".p-box").text_content()),
+              (await p126_122.locator(".p-box").text_content())[:60])
+        await p126_122.locator(".ans-toggle").click()
+        check("text 126-122: answer 37개", "37개" in (await p126_122.locator(".answer .ans-main").text_content()))
+        p126_123 = page.locator('.text-sheet .problem[data-key="126-123"]')
+        check("text 126-123: condition box 3 lines (3과 4의 배수 / 5와 6의 배수 / 150과 200 사이)",
+              await p126_123.locator(".p-box p").count() == 3 and "150과 200 사이의 수이다" in (await p126_123.locator(".p-box").text_content()))
+        await p126_123.locator(".ans-toggle").click()
+        check("text 126-123: answer 180", "180" in (await p126_123.locator(".answer .ans-main").text_content()))
+        p126_127 = page.locator('.text-sheet .problem[data-key="126-127"]')
+        await p126_127.locator(".ans-toggle").click()
+        check("text 126-127: answer 869", "869" in (await p126_127.locator(".answer .ans-main").text_content()))
+        await page.screenshot(path=os.path.join(SHOTS, "desktop_21_text_126.png"))
+        # 127쪽
+        await page.locator(".chip", has_text="127").click()
+        await page.wait_for_timeout(160)
+        check("text 127: 8 problems (128~135), section 7. 공배수의 활용 1", await page.locator(".text-sheet .problem").count() == 8 and "공배수의 활용 1" in (await page.locator("#sectionName").text_content()))
+        p127_128 = page.locator('.text-sheet .problem[data-key="127-128"]')
+        check("text 127-128: condition box 3 lines with □ and △ symbols (가÷10 = □…4)",
+              await p127_128.locator(".p-box p").count() == 3 and await p127_128.locator(".p-box .sym.sq").count() == 1
+              and "가÷10 = " in (await p127_128.locator(".p-box").text_content()) and "△" in (await p127_128.locator(".p-box").text_content()),
+              (await p127_128.locator(".p-box").text_content())[:70])
+        await p127_128.locator(".ans-toggle").click()
+        check("text 127-128: answer 64", "64" in (await p127_128.locator(".answer .ans-main").text_content()))
+        p127_133 = page.locator('.text-sheet .problem[data-key="127-133"]')
+        await p127_133.locator(".ans-toggle").click()
+        check("text 127-133: answer 987", "987" in (await p127_133.locator(".answer .ans-main").text_content()))
+        # 128쪽
+        await page.locator(".chip", has_text="128").click()
+        await page.wait_for_timeout(160)
+        check("text 128: 8 problems (136~143), section 8. 공배수의 활용 2", await page.locator(".text-sheet .problem").count() == 8 and "공배수의 활용 2" in (await page.locator("#sectionName").text_content()), await page.locator("#sectionName").text_content())
+        p128_136 = page.locator('.text-sheet .problem[data-key="128-136"]')
+        await p128_136.locator(".ans-toggle").click()
+        check("text 128-136: answer 26개", "26개" in (await p128_136.locator(".answer .ans-main").text_content()))
+        p128_139 = page.locator('.text-sheet .problem[data-key="128-139"]')
+        check("text 128-139: stem (정미와 동욱이는 3월 1일에 …)", "정미와 동욱이는 3월 1일에" in (await p128_139.locator(".p-stem").text_content()))
+        await p128_139.locator(".ans-toggle").click()
+        check("text 128-139: answer 4월 6일", "4월 6일" in (await p128_139.locator(".answer .ans-main").text_content()))
+        p128_143 = page.locator('.text-sheet .problem[data-key="128-143"]')
+        await p128_143.locator(".ans-toggle").click()
+        check("text 128-143: answer 50명", "50명" in (await p128_143.locator(".answer .ans-main").text_content()))
+        # 129쪽 (150번 삼각형 SVG · 151번 ★Jump★)
+        await page.locator(".chip", has_text="129").click()
+        await page.wait_for_timeout(160)
+        check("text 129: 8 problems (144~151), section 8. 공배수의 활용 2", await page.locator(".text-sheet .problem").count() == 8 and "공배수의 활용 2" in (await page.locator("#sectionName").text_content()), await page.locator("#sectionName").text_content())
+        p129_144 = page.locator('.text-sheet .problem[data-key="129-144"]')
+        check("text 129-144: 3 circled badges (㉠㉡㉢) in stem", await p129_144.locator(".p-stem .ci").count() == 3, await p129_144.locator(".p-stem .ci").count())
+        await p129_144.locator(".ans-toggle").click()
+        check("text 129-144: answer 6월 20일", "6월 20일" in (await p129_144.locator(".answer .ans-main").text_content()))
+        p129_150 = page.locator('.text-sheet .problem[data-key="129-150"]')
+        v150 = await p129_150.locator("svg.vis-svg").count()
+        t150 = " ".join(await p129_150.locator("svg.vis-svg text").all_text_contents())
+        v150geom = await p129_150.evaluate("el => { const s = el.querySelector('svg.vis-svg'); return { path: s.querySelectorAll('path').length, dashed: s.querySelectorAll('path[stroke-dasharray]').length, poly: s.querySelectorAll('polygon').length, circles: s.querySelectorAll('circle').length, red: [...s.querySelectorAll('*')].filter(e => (e.getAttribute('stroke') || '').includes('c93a26') || (e.getAttribute('fill') || '').includes('c93a26')).length, vb: s.getAttribute('viewBox') }; }")
+        check("text 129-150: walk-triangle inline SVG (3 dashed side arcs · 1 triangle · 3 ㉠㉡㉢ badges, no red)",
+              v150 == 1 and v150geom["path"] == 3 and v150geom["dashed"] == 3 and v150geom["poly"] == 1 and v150geom["circles"] == 3 and v150geom["red"] == 0, v150geom)
+        check("text 129-150: svg labels 갑·을·병 and 95m·85m·120m, no answer(20분) in svg",
+              all(x in t150 for x in ["갑", "을", "병", "95m", "85m", "120m"]) and "20분" not in t150, t150)
+        s150 = await p129_150.locator(".p-stem").text_content()
+        check("text 129-150: stem has 3 ㉠㉡㉢ badges and 30m, 75m, 150m",
+              await p129_150.locator(".p-stem .ci").count() == 3 and all(x in s150 for x in ["30m", "75m", "150m"]))
+        await p129_150.locator(".ans-toggle").click()
+        check("text 129-150: answer 20분 후", "20분 후" in (await p129_150.locator(".answer .ans-main").text_content()))
+        await p129_150.evaluate("el => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 130)")
+        await page.wait_for_timeout(150)
+        await page.screenshot(path=os.path.join(SHOTS, "desktop_22_text_129_150.png"))
+        p129_151 = page.locator('.text-sheet .problem[data-key="129-151"]')
+        check("text 129-151: ★Jump★ badge", (await p129_151.locator(".p-head .p-badge").text_content()).strip() == "★Jump★")
+        await p129_151.locator(".ans-toggle").click()
+        check("text 129-151: answer 60개", "60개" in (await p129_151.locator(".answer .ans-main").text_content()))
+        # 🧠 유형·쌍둥이·응용 패널: 129-150, 126-122
+        await p129_150.locator(".analysis-toggle").click()
+        b150 = [b.strip() for b in await p129_150.locator(".ab-badges .ab-badge").all_text_contents()]
+        check("analysis 129-150: panel opens with 삼각형 type badge and twin (60m, 80m, 100m / 120분 후)",
+              await p129_150.locator(".analysis-box").is_visible() and len(b150) == 3 and "삼각형" in b150[1]
+              and "60m, 80m, 100m" in (await p129_150.locator(".ab-twin .ab-q").text_content()) and "120분 후" in (await p129_150.locator(".ab-twin .ab-a").text_content()), b150)
+        await p129_150.locator(".ab-applied .ab-ans-toggle").click()
+        check("analysis 129-150: applied answer opens (24분 후)", await p129_150.locator(".ab-applied .ab-ans").is_visible() and "24분 후" in (await p129_150.locator(".ab-applied .ab-a").text_content()))
+        await p129_150.locator(".analysis-toggle").click()
+        await page.locator(".chip", has_text="126").click()
+        await page.wait_for_timeout(160)
+        p126_122b = page.locator('.text-sheet .problem[data-key="126-122"]')
+        await p126_122b.locator(".analysis-toggle").click()
+        check("analysis 126-122: panel opens (약수 조건을 배수 조건으로 / twin 20개)",
+              await p126_122b.locator(".analysis-box").is_visible() and "약수 조건" in (await p126_122b.locator(".ab-type").text_content()) and "20개" in (await p126_122b.locator(".ab-twin .ab-a").text_content()))
+        await p126_122b.locator(".analysis-toggle").click()
         await page.locator(".chip", has_text="120").click()
         await page.wait_for_timeout(150)
 
         # ── 텍스트 보기: 🧠 유형·난이도·쌍둥이·응용 (analysis.json) ──
         aresp = await page.evaluate("async () => { const r = await fetch('./analysis.json', {cache:'no-store'}); const j = await r.json(); return { status: r.status, n: Object.keys(j).length, k: !!j['120-73'] }; }")
-        check("analysis: analysis.json loaded (HTTP 200 · 212 entries · key 120-73)", aresp["status"] == 200 and aresp["n"] == 212 and aresp["k"], aresp)
+        check("analysis: analysis.json loaded (HTTP 200 · 244 entries · key 120-73)", aresp["status"] == 200 and aresp["n"] == 244 and aresp["k"], aresp)
         check("analysis: page 120 has 8 🧠 toggles", await page.locator(".text-sheet .analysis-toggle").count() == 8 and await page.locator(".text-sheet .problem[data-has-analysis='1']").count() == 8)
         p73 = page.locator('.text-sheet .problem[data-key="120-73"]')
         check("analysis: panel hidden by default", await p73.locator(".analysis-box").is_hidden())
@@ -427,14 +547,14 @@ async def main():
         p5 = page.locator('.text-sheet .problem[data-key="99-5"]')
         await p5.locator(".analysis-toggle").click()
         check("analysis 99-5: ㉠~㉣ rendered as .ci badges in twin/applied", await p5.locator(".ab-q .ci").count() >= 8, await p5.locator(".ab-q .ci").count())
-        # 212문제 전부 ${page}-${no} 키로 🧠 토글이 붙는지
+        # 244문제 전부 ${page}-${no} 키로 🧠 토글이 붙는지
         total_trig = 0; total_prob = 0; keys_ok = True; miss_pages = []
-        for pgno in list(range(98, 126)):
+        for pgno in list(range(98, 130)):
             await page.locator(f".chip[data-page='{pgno}']").click(); await page.wait_for_timeout(40)
             r = await page.evaluate("""() => { const s = document.querySelector('.text-sheet'); const ps = [...s.querySelectorAll('.problem')]; return { page: s.dataset.page, probs: ps.length, trig: ps.filter(p => p.querySelector('.analysis-toggle') && p.dataset.key === s.dataset.page + '-' + p.dataset.no).length, box: ps.filter(p => p.querySelector('.analysis-box')).length }; }""")
             total_prob += r["probs"]; total_trig += r["trig"]
             if r["trig"] != r["probs"] or r["box"] != r["probs"]: miss_pages.append(r)
-        check("analysis: all 212 problems mapped to 212 🧠 toggles with ${page}-${no} keys", total_prob == 212 and total_trig == 212 and not miss_pages, (total_prob, total_trig, miss_pages[:3]))
+        check("analysis: all 244 problems mapped to 244 🧠 toggles with ${page}-${no} keys", total_prob == 244 and total_trig == 244 and not miss_pages, (total_prob, total_trig, miss_pages[:3]))
 
         # back to image at page 98
         await page.locator("#modeImage").click()
@@ -568,7 +688,7 @@ async def main():
         # drawer
         await page.locator("#btnGrid").click()
         await page.wait_for_selector("#drawer:not([hidden])")
-        check("drawer: 28 thumbs", await page.locator("#grid .thumb").count() == 28, await page.locator("#grid .thumb").count())
+        check("drawer: 32 thumbs", await page.locator("#grid .thumb").count() == 32, await page.locator("#grid .thumb").count())
         await page.wait_for_timeout(500)
         await page.screenshot(path=os.path.join(SHOTS, "desktop_08_drawer.png"))
         await page.locator("#grid .thumb", has_text="106쪽").click()
@@ -612,7 +732,7 @@ async def main():
         desc = await page.locator("#pmCurrentDesc").text_content()
         check("print: current desc page 120 problems 73~80", "120쪽" in desc and "73~80" in desc, desc)
         all_label = await page.locator("#pmAll strong").text_content()
-        check("print: all option 28쪽 212문제", "28쪽" in all_label and "212문제" in all_label, all_label)
+        check("print: all option 32쪽 244문제", "32쪽" in all_label and "244문제" in all_label, all_label)
         await page.screenshot(path=os.path.join(SHOTS, "desktop_11_print_menu.png"))
         await page.keyboard.press("Escape")
         check("print: Esc closes menu", await page.locator("#printMenu").is_hidden())
@@ -682,9 +802,9 @@ async def main():
                      svgCount: r.querySelectorAll('svg.vis-svg').length,
                      svgNoAns: ![...r.querySelectorAll('svg.vis-svg text')].some(t => ['3가지', '146', '114'].includes(t.textContent)) };
         }""")
-        check("print all: 28 sheets", allinfo["sheets"] == 28, allinfo["sheets"])
-        check("print all: 212 problems", allinfo["problems"] == 212, allinfo["problems"])
-        check("print all: sheet order matches pages", allinfo["labels"] == ",".join(str(n) + "쪽" for n in list(range(98, 126))), allinfo["labels"])
+        check("print all: 32 sheets", allinfo["sheets"] == 32, allinfo["sheets"])
+        check("print all: 244 problems", allinfo["problems"] == 244, allinfo["problems"])
+        check("print all: sheet order matches pages", allinfo["labels"] == ",".join(str(n) + "쪽" for n in list(range(98, 130))), allinfo["labels"])
         check("print all: every sheet has unit header", allinfo["units"])
         check("print all: 2 columns each", allinfo["colN"])
         check("print all: every problem has work space", allinfo["workAll"])
@@ -735,7 +855,7 @@ async def main():
             return { cls: r.className, items: r.querySelectorAll('.ans-item').length, problems: r.querySelectorAll('.pp-problem').length,
                      hasAns: r.textContent.includes('3가지') && r.textContent.includes('146cm'), head: r.querySelector('.ans-doc-head strong').textContent };
         }""")
-        check("print answers: separate answer sheet with 212 items", "is-answers" in ans["cls"] and ans["items"] == 212 and ans["problems"] == 0, (ans["cls"], ans["items"], ans["problems"]))
+        check("print answers: separate answer sheet with 244 items", "is-answers" in ans["cls"] and ans["items"] == 244 and ans["problems"] == 0, (ans["cls"], ans["items"], ans["problems"]))
         check("print answers: contains answers (3가지, 146cm)", ans["hasAns"])
         pans_a = await page.evaluate("""() => { const r = document.querySelector('#printRoot'); return { boxes: r.querySelectorAll('.analysis-box, .analysis-toggle, .ab-ans-toggle, .ab-part, .ab-badges').length, words: ['쌍둥이 문제', '응용 문제', '유형·쌍둥이'].filter(w => r.textContent.includes(w)) }; }""")
         check("print answers: no analysis box / 🧠 toggle in printRoot", pans_a["boxes"] == 0 and not pans_a["words"], pans_a)
@@ -757,12 +877,12 @@ async def main():
         await page.locator("#btnPrint").click()
         await page.wait_for_timeout(150)
         check("pick: section visible in print modal", await page.locator("#pmPick").is_visible())
-        expect_chips = [str(n) for n in range(98, 126)]
+        expect_chips = [str(n) for n in range(98, 130)]
         pick_chips = [t.strip() for t in await page.locator("#pmChips .pm-chip").all_text_contents()]
-        check("pick: 28 chips (all pages incl. 121~125)", pick_chips == expect_chips, pick_chips)
+        check("pick: 32 chips (all pages incl. 126~129)", pick_chips == expect_chips, pick_chips)
         s_opts = await page.locator("#pmStart option").all_text_contents()
         e_opts = await page.locator("#pmEnd option").all_text_contents()
-        check("pick: start/end selects list the same 28 pages", s_opts == [n + "쪽" for n in expect_chips] and e_opts == s_opts, (len(s_opts), s_opts[:2], e_opts[:2]))
+        check("pick: start/end selects list the same 32 pages", s_opts == [n + "쪽" for n in expect_chips] and e_opts == s_opts, (len(s_opts), s_opts[:2], e_opts[:2]))
         check("pick: default = current page 120 only (1쪽 · 8문제 선택됨)",
               (await page.locator("#pmSelCount").text_content()).strip() == "1쪽 · 8문제 선택됨"
               and await page.locator("#pmStart").input_value() == "120" and await page.locator("#pmEnd").input_value() == "120"
@@ -807,11 +927,11 @@ async def main():
             return { panelIn: pr.left >= 0 && pr.top >= 0 && pr.right <= innerWidth + 1 && pr.bottom <= innerHeight + 1,
                      pOverX: panel.scrollWidth - panel.clientWidth, docOverX: document.documentElement.scrollWidth - innerWidth,
                      clipped: ['#pmSelPrint', '#pmSelAnswers', '#pmSelCount', '#pmStart', '#pmEnd'].filter(clip),
-                     chipsIn: chips.length === 28 && chips.every(c => c.left >= card.left - 1 && c.right <= card.right + 1 && c.height >= 36 && c.width >= 36),
+                     chipsIn: chips.length === 32 && chips.every(c => c.left >= card.left - 1 && c.right <= card.right + 1 && c.height >= 36 && c.width >= 36),
                      btnsVis: vis('#pmSelPrint') && vis('#pmSelAnswers'),
                      sideBySide: Math.abs(document.querySelector('#pmSelPrint').getBoundingClientRect().top - document.querySelector('#pmSelAnswers').getBoundingClientRect().top) < 3 };
         }""")
-        check("pick desktop layout: modal in viewport, no clip/h-overflow, 28 chips >=36px, buttons visible side by side",
+        check("pick desktop layout: modal in viewport, no clip/h-overflow, 32 chips >=36px, buttons visible side by side",
               lay["panelIn"] and lay["pOverX"] <= 1 and lay["docOverX"] <= 1 and not lay["clipped"] and lay["chipsIn"] and lay["btnsVis"] and lay["sideBySide"], lay)
         await page.screenshot(path=os.path.join(SHOTS, "desktop_13_print_pick.png"))
 
@@ -946,7 +1066,7 @@ async def main():
               (await page.locator("#pmSelCount").text_content()).strip() == "1쪽 · 8문제 선택됨"
               and await page.locator("#pmStart").input_value() == "115" and await page.locator("#pmEnd").input_value() == "115"
               and "115쪽" in (await page.locator("#pmCurrentDesc").text_content()) and "33~40" in (await page.locator("#pmCurrentDesc").text_content())
-              and await page.locator("#pmChips .pm-chip").count() == 28,
+              and await page.locator("#pmChips .pm-chip").count() == 32,
               ((await page.locator("#pmSelCount").text_content()).strip(), await page.locator("#pmCurrentDesc").text_content()))
         await page.select_option("#pmStart", "111")
         await page.select_option("#pmEnd", "115")
@@ -1026,7 +1146,7 @@ async def main():
               (await page.locator("#pmSelCount").text_content()).strip() == "1쪽 · 8문제 선택됨"
               and await page.locator("#pmStart").input_value() == "125" and await page.locator("#pmEnd").input_value() == "125"
               and "125쪽" in (await page.locator("#pmCurrentDesc").text_content()) and "112~119" in (await page.locator("#pmCurrentDesc").text_content())
-              and await page.locator("#pmChips .pm-chip").count() == 28,
+              and await page.locator("#pmChips .pm-chip").count() == 32,
               ((await page.locator("#pmSelCount").text_content()).strip(), await page.locator("#pmCurrentDesc").text_content()))
         await page.select_option("#pmStart", "121")
         await page.select_option("#pmEnd", "125")
@@ -1101,6 +1221,91 @@ async def main():
               and newans2["has4"] and newans2["has2520"] and newans2["has136"] and newans2["has105"] and newans2["has90"]
               and "121~125쪽 · 5쪽 · 39문제" in newans2["head"],
               (newans2["blocks"], newans2["items"], newans2["head"]))
+
+        # ── 새 쪽 126~129 지정 출력: 4쪽 · 32문제 (문제지 + 정답·풀이) ──
+        await page.keyboard.press("Escape")
+        await page.wait_for_timeout(120)
+        await page.locator(".chip", has_text="129").click()
+        await page.wait_for_timeout(150)
+        await page.locator("#btnPrint").click()
+        await page.wait_for_timeout(150)
+        check("pick 126~129: default = current page 129 (1쪽 · 8문제 선택됨, 문제 144~151)",
+              (await page.locator("#pmSelCount").text_content()).strip() == "1쪽 · 8문제 선택됨"
+              and await page.locator("#pmStart").input_value() == "129" and await page.locator("#pmEnd").input_value() == "129"
+              and "129쪽" in (await page.locator("#pmCurrentDesc").text_content()) and "144~151" in (await page.locator("#pmCurrentDesc").text_content())
+              and await page.locator("#pmChips .pm-chip").count() == 32,
+              ((await page.locator("#pmSelCount").text_content()).strip(), await page.locator("#pmCurrentDesc").text_content()))
+        await page.select_option("#pmStart", "126")
+        await page.select_option("#pmEnd", "129")
+        await page.wait_for_timeout(120)
+        check("pick 126~129: range 126~129 -> 4쪽 · 32문제 선택됨, chips 126~129",
+              (await page.locator("#pmSelCount").text_content()).strip() == "4쪽 · 32문제 선택됨"
+              and [t.strip() for t in await page.locator("#pmChips .pm-chip.is-on").all_text_contents()] == ["126", "127", "128", "129"]
+              and (await page.locator("#pmSelPages").text_content()).strip() == "126~129쪽",
+              ((await page.locator("#pmSelCount").text_content()).strip(), (await page.locator("#pmSelPages").text_content()).strip()))
+        await page.locator("#pmSelPrint").click()
+        await page.wait_for_timeout(300)
+        newprint3 = await page.evaluate("""() => {
+            const r = document.querySelector('#printRoot');
+            const sheets = [...r.querySelectorAll('.pp-sheet')];
+            const probs = [...r.querySelectorAll('.pp-problem')];
+            const s129 = sheets.find(s => s.dataset.page === '129');
+            const k150 = s129 ? s129.querySelector('.pp-problem[data-no="150"]') : null;
+            const k151 = s129 ? s129.querySelector('.pp-problem[data-no="151"]') : null;
+            const k123 = sheets.find(s => s.dataset.page === '126') && sheets.find(s => s.dataset.page === '126').querySelector('.pp-problem[data-no="123"]');
+            return { sheets: sheets.length, pages: sheets.map(s => s.dataset.page), problems: probs.length,
+                     nos: probs.map(e => e.dataset.no).join(','),
+                     labels: sheets.map(s => s.querySelector('.pp-meta .pp-page').textContent).join(','),
+                     docHead: (r.querySelector('.pp-doc-head') || { textContent: '' }).textContent,
+                     answers: r.querySelectorAll('.answer, .ans-toggle, .ans-row, .explain, .ans-main').length,
+                     ansWord: r.textContent.includes('정답'),
+                     cols: sheets.every(s => s.querySelectorAll('.pp-col').length === 2),
+                     work: probs.every(e => e.querySelector('.pp-work')),
+                     tri: k150 ? { svg: k150.querySelectorAll('svg.vis-svg').length, dashed: k150.querySelectorAll('svg.vis-svg path[stroke-dasharray]').length, circles: k150.querySelectorAll('svg.vis-svg circle').length, texts: [...k150.querySelectorAll('svg.vis-svg text')].map(t => t.textContent).join(' ') } : null,
+                     badge151: k151 ? (k151.querySelector('.p-badge') && k151.querySelector('.p-badge').textContent) : null,
+                     box123: k123 ? k123.querySelectorAll('.p-box p').length : null };
+        }""")
+        check("pick 126~129 print: 4 sheets 126~129, 32 problems (120~151 in order), all 2 cols with work space",
+              newprint3["sheets"] == 4 and newprint3["pages"] == ["126", "127", "128", "129"] and newprint3["problems"] == 32
+              and newprint3["nos"] == ",".join(str(i) for i in range(120, 152)) and newprint3["cols"] and newprint3["work"]
+              and newprint3["labels"] == "126쪽,127쪽,128쪽,129쪽",
+              (newprint3["pages"], newprint3["problems"], newprint3["nos"][:60]))
+        check("pick 126~129 print: doc head 126~129쪽 · 4쪽 · 32문제, no answers / no 정답 text",
+              "126~129쪽 · 4쪽 · 32문제" in newprint3["docHead"] and "답·풀이 없음" in newprint3["docHead"]
+              and newprint3["answers"] == 0 and not newprint3["ansWord"], newprint3["docHead"])
+        check("pick 126~129 print: 150번 triangle SVG in print (3 dashed arcs · 3 badges · 갑을병 95m·85m·120m, no 20분) + ★Jump★ 151 + condition box 123",
+              newprint3["tri"] and newprint3["tri"]["svg"] == 1 and newprint3["tri"]["dashed"] == 3 and newprint3["tri"]["circles"] == 3
+              and all(x in newprint3["tri"]["texts"] for x in ["갑", "을", "병", "95m", "85m", "120m"]) and "20분" not in newprint3["tri"]["texts"]
+              and (newprint3["badge151"] or "").strip() == "★Jump★" and newprint3["box123"] == 3,
+              (newprint3["tri"], newprint3["badge151"], newprint3["box123"]))
+        newover3 = await page.evaluate("""() => {
+            document.body.classList.add('print-measure');
+            const colOver = [...document.querySelectorAll('#printRoot .pp-col')].filter(c => c.scrollHeight > c.clientHeight + 2).length;
+            const sheetOver = [...document.querySelectorAll('#printRoot .pp-sheet')].filter(s => s.scrollHeight > s.clientHeight + 2).length;
+            const conts = [...document.querySelectorAll('#printRoot .pp-sheet')].filter(s => s.querySelector('.pp-cont')).length;
+            document.body.classList.remove('print-measure');
+            return { colOver, sheetOver, conts };
+        }""")
+        check("pick 126~129 print: no column/sheet overflow", newover3["colOver"] == 0 and newover3["sheetOver"] == 0, newover3)
+        await page.locator("#btnPrint").click()
+        await page.wait_for_timeout(120)
+        check("pick 126~129: reopening on same page keeps 126~129 selection", (await page.locator("#pmSelCount").text_content()).strip() == "4쪽 · 32문제 선택됨", (await page.locator("#pmSelCount").text_content()).strip())
+        await page.locator("#pmSelAnswers").click()
+        await page.wait_for_timeout(250)
+        newans3 = await page.evaluate("""() => {
+            const r = document.querySelector('#printRoot');
+            const t = r.textContent;
+            return { cls: r.className, blocks: [...r.querySelectorAll('.ans-page-block')].map(b => b.dataset.page), items: r.querySelectorAll('.ans-item').length,
+                     has869: t.includes('869'), has20: t.includes('20분 후'), has60: t.includes('60개'), has95: t.includes('95장'), has100: t.includes('100개'),
+                     head: (r.querySelector('.ans-doc-head') || { textContent: '' }).textContent };
+        }""")
+        check("pick 126~129 answers: 126~129 blocks, 32 items, new answers included (869 / 20분 후 / 60개 / 95장 / 100개)",
+              "is-answers" in newans3["cls"] and newans3["blocks"] == ["126", "127", "128", "129"] and newans3["items"] == 32
+              and newans3["has869"] and newans3["has20"] and newans3["has60"] and newans3["has95"] and newans3["has100"]
+              and "126~129쪽 · 4쪽 · 32문제" in newans3["head"],
+              (newans3["blocks"], newans3["items"], newans3["head"]))
+        await page.keyboard.press("Escape")
+        await page.wait_for_timeout(120)
 
         check("desktop: no console/page errors", len(errors) == 0, (errors[:5], bad[:5]))
         await ctx.close()
@@ -1215,6 +1420,32 @@ async def main():
         check("mobile text 125: 8 problems, two ★Jump★ badges, no horizontal overflow",
               await mpage.locator(".text-sheet .problem").count() == 8 and await mpage.locator('.text-sheet .problem .p-badge').count() == 2 and sw125[0] <= sw125[1] + 1, sw125)
         await mpage.screenshot(path=os.path.join(SHOTS, "mobile_03g_text_125.png"))
+
+        # ── 모바일 390: 새 쪽 126~129 텍스트 보기(가로 넘침 없음) ──
+        await mpage.locator(".chip", has_text="126").click()
+        await mpage.wait_for_timeout(180)
+        sw126 = await mpage.evaluate("() => [document.documentElement.scrollWidth, innerWidth]")
+        check("mobile text 126: 8 problems, condition box 3 lines, no horizontal overflow",
+              await mpage.locator(".text-sheet .problem").count() == 8 and await mpage.locator('.problem[data-key="126-123"] .p-box p').count() == 3 and sw126[0] <= sw126[1] + 1, sw126)
+        await mpage.locator('.text-sheet .problem[data-key="126-122"]').scroll_into_view_if_needed()
+        await mpage.wait_for_timeout(120)
+        await mpage.screenshot(path=os.path.join(SHOTS, "mobile_03h_text_126.png"))
+        await mpage.locator(".chip", has_text="129").click()
+        await mpage.wait_for_timeout(180)
+        sw129 = await mpage.evaluate("() => [document.documentElement.scrollWidth, innerWidth]")
+        check("mobile text 129: 8 problems, 150번 triangle svg, ★Jump★ badge, no horizontal overflow",
+              await mpage.locator(".text-sheet .problem").count() == 8 and await mpage.locator('.problem[data-key="129-150"] svg.vis-svg').count() == 1
+              and await mpage.locator(".text-sheet .problem .p-badge").count() == 1 and sw129[0] <= sw129[1] + 1, sw129)
+        await mpage.locator('.text-sheet .problem[data-key="129-150"]').scroll_into_view_if_needed()
+        await mpage.wait_for_timeout(120)
+        await mpage.screenshot(path=os.path.join(SHOTS, "mobile_03i_text_129_150.png"))
+        await mpage.locator('.text-sheet .problem[data-key="129-150"] .analysis-toggle').tap()
+        await mpage.wait_for_timeout(120)
+        sw129b = await mpage.evaluate("() => [document.documentElement.scrollWidth, innerWidth]")
+        check("mobile text 129-150: analysis panel opens, no horizontal overflow",
+              await mpage.locator('.problem[data-key="129-150"] .analysis-box').is_visible() and sw129b[0] <= sw129b[1] + 1, sw129b)
+        await mpage.locator('.text-sheet .problem[data-key="129-150"] .analysis-toggle').tap()
+        await mpage.wait_for_timeout(80)
         await mpage.locator(".chip", has_text="120").click()
         await mpage.wait_for_timeout(180)
 
@@ -1311,12 +1542,12 @@ async def main():
             return { panelIn: pr.left >= 0 && pr.top >= 0 && pr.right <= innerWidth + 1 && pr.bottom <= innerHeight + 1,
                      pOverX: panel.scrollWidth - panel.clientWidth, docOverX: document.documentElement.scrollWidth - innerWidth,
                      clipped: ['#pmSelPrint', '#pmSelAnswers', '#pmSelCount', '#pmStart', '#pmEnd'].filter(clip),
-                     chipsIn: chips.length === 28 && chips.every(c => c.left >= card.left - 1 && c.right <= card.right + 1 && c.height >= 36 && c.width >= 36),
+                     chipsIn: chips.length === 32 && chips.every(c => c.left >= card.left - 1 && c.right <= card.right + 1 && c.height >= 36 && c.width >= 36),
                      minH: Math.min(...chips.map(c => Math.round(c.height))), minW: Math.min(...chips.map(c => Math.round(c.width))),
                      btnsVis: vis('#pmSelPrint') && vis('#pmSelAnswers'),
                      stacked: document.querySelector('#pmSelAnswers').getBoundingClientRect().top >= document.querySelector('#pmSelPrint').getBoundingClientRect().bottom - 1 };
         }""")
-        check("mobile pick layout: panel inside 390x844, no clip/h-overflow, 28 chips >=36px, both buttons visible (stacked)",
+        check("mobile pick layout: panel inside 390x844, no clip/h-overflow, 32 chips >=36px, both buttons visible (stacked)",
               mlay["panelIn"] and mlay["pOverX"] <= 1 and mlay["docOverX"] <= 1 and not mlay["clipped"] and mlay["chipsIn"] and mlay["btnsVis"] and mlay["stacked"], mlay)
         await mpage.screenshot(path=os.path.join(SHOTS, "mobile_07_print_pick.png"))
         await mpage.locator("#pmSelPrint").scroll_into_view_if_needed()

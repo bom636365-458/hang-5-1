@@ -794,6 +794,7 @@ body.print-measure #printRoot { display: block; position: absolute; left: -10000
 #printRoot .boki-box .p-items, #printRoot .boki-box .p-choices, #printRoot .boki-box .p-box-inner { margin: 0; }
 #printRoot figure.vis { margin: 1.6mm 0 1mm; }
 #printRoot .vis-svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+#printRoot figure.vis-tri { width: 64%; margin-left: auto; margin-right: auto; }
 
 /* 쪽 아래 바 */
 .pp-foot {
